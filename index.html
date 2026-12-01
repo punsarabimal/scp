@@ -1,0 +1,3725 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+  <title>StageCast Pro • Live Broadcast Studio Suite</title>
+  <style>
+    :root {
+      --bg-root: #07090d;
+      --bg-panel: #0f131b;
+      --bg-card: #151b26;
+      --bg-elevated: #1c2433;
+      --bg-input: #0a0d13;
+      --border-subtle: #202737;
+      --border-strong: #323d54;
+      --text-primary: #f1f5f9;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --tally-red: #ef4444;
+      --tally-red-dark: #991b1b;
+      --tally-green: #10b981;
+      --tally-cyan: #06b6d4;
+      --accent-blue: #3b82f6;
+      --accent-amber: #f59e0b;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body, html {
+      width: 100%;
+      height: 100%;
+      background-color: var(--bg-root);
+      color: var(--text-primary);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      overflow: hidden;
+      user-select: none;
+    }
+
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    /* Top Header & Navigation Tabs */
+    .top-navbar {
+      min-height: 44px;
+      background: var(--bg-panel);
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 4px 12px;
+      gap: 8px;
+      flex-shrink: 0;
+      z-index: 60;
+    }
+
+    .nav-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .sidebar-toggle-btn {
+      background: var(--bg-card);
+      color: var(--text-primary);
+      border: 1px solid var(--border-strong);
+      width: 30px;
+      height: 30px;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .sidebar-toggle-btn:hover {
+      background: var(--bg-elevated);
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-shrink: 0;
+    }
+
+    .live-pill {
+      background: var(--tally-red);
+      color: #ffffff;
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      padding: 2px 6px;
+      border-radius: 3px;
+    }
+
+    .brand-title {
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+      color: #f8fafc;
+    }
+
+    /* Scrollable Top Tabs */
+    .nav-tabs {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--bg-input);
+      padding: 3px;
+      border-radius: 6px;
+      border: 1px solid var(--border-subtle);
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .nav-tabs::-webkit-scrollbar {
+      display: none;
+    }
+
+    .tab-btn {
+      background: transparent;
+      color: var(--text-secondary);
+      border: none;
+      padding: 5px 10px;
+      font-size: 11px;
+      font-weight: 600;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: all 0.12s ease;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .tab-btn:hover {
+      color: var(--text-primary);
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    .tab-btn.active {
+      background: var(--accent-blue);
+      color: #ffffff;
+      box-shadow: 0 1px 4px rgba(59, 130, 246, 0.4);
+    }
+
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .studio-clock {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12px;
+      font-weight: 700;
+      color: #38bdf8;
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      padding: 4px 8px;
+      border-radius: 4px;
+    }
+
+    .hdr-btn {
+      background: var(--bg-card);
+      color: var(--text-primary);
+      border: 1px solid var(--border-strong);
+      padding: 5px 9px;
+      font-size: 11px;
+      font-weight: 600;
+      border-radius: 4px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .hdr-btn:hover {
+      background: var(--bg-elevated);
+    }
+
+    .hdr-btn-blue {
+      background: var(--accent-blue);
+      border-color: #60a5fa;
+      color: #ffffff;
+    }
+
+    .hdr-btn-red {
+      background: var(--tally-red);
+      border-color: #f87171;
+      color: #ffffff;
+    }
+
+    /* Body Layout: Left Sidebar + Main Workspace */
+    .workspace-body {
+      position: relative;
+      flex: 1;
+      display: flex;
+      min-width: 0;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .sidebar-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.65);
+      z-index: 90;
+    }
+
+    .sidebar-backdrop.active {
+      display: block;
+    }
+
+    /* Collapsible Left Sidebar */
+    .left-sidebar {
+      width: 265px;
+      background: var(--bg-panel);
+      border-right: 1px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+      transition: width 0.16s ease, transform 0.18s ease;
+      overflow: hidden;
+      z-index: 100;
+    }
+
+    .left-sidebar.collapsed {
+      width: 0;
+      border-right: none;
+    }
+
+    .sb-section-head {
+      padding: 7px 10px;
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-secondary);
+      background: rgba(0, 0, 0, 0.25);
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      white-space: nowrap;
+    }
+
+    .sb-mini-btn {
+      background: var(--bg-card);
+      color: var(--text-primary);
+      border: 1px solid var(--border-strong);
+      padding: 2px 7px;
+      font-size: 10px;
+      border-radius: 3px;
+      cursor: pointer;
+    }
+
+    .sb-mini-btn:hover {
+      background: var(--bg-elevated);
+    }
+
+    /* Folder Tree Styling */
+    .folder-tree {
+      max-height: 175px;
+      overflow-y: auto;
+      padding: 5px;
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .tree-node {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 5px 7px;
+      border-radius: 4px;
+      font-size: 11px;
+      color: var(--text-secondary);
+      cursor: pointer;
+      gap: 4px;
+    }
+
+    .tree-node:hover {
+      background: var(--bg-card);
+      color: var(--text-primary);
+    }
+
+    .tree-node.active {
+      background: rgba(59, 130, 246, 0.2);
+      color: #60a5fa;
+      font-weight: 700;
+      border: 1px solid rgba(59, 130, 246, 0.4);
+    }
+
+    .tree-label-wrap {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      min-width: 0;
+      overflow: hidden;
+    }
+
+    .tree-branch {
+      font-family: ui-monospace, monospace;
+      color: #475569;
+      font-size: 10px;
+      flex-shrink: 0;
+    }
+
+    .tree-name {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .folder-count {
+      font-size: 9px;
+      background: var(--bg-input);
+      padding: 1px 5px;
+      border-radius: 8px;
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+
+    /* Category Filter Pills (All / Videos / Images / Music) */
+    .cat-filter-bar {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 3px;
+      padding: 5px 6px;
+      background: var(--bg-input);
+      border-bottom: 1px solid var(--border-subtle);
+      flex-shrink: 0;
+    }
+
+    .cat-pill {
+      background: transparent;
+      color: var(--text-secondary);
+      border: 1px solid transparent;
+      padding: 3px 2px;
+      font-size: 9px;
+      font-weight: 700;
+      border-radius: 3px;
+      cursor: pointer;
+      text-align: center;
+    }
+
+    .cat-pill:hover {
+      color: var(--text-primary);
+      background: var(--bg-card);
+    }
+
+    .cat-pill.active {
+      background: var(--accent-blue);
+      color: #ffffff;
+    }
+
+    .media-bin-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .bin-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 5px;
+      padding: 6px 7px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+    }
+
+    .bin-card.has-assignment {
+      border-color: #3b82f6;
+    }
+
+    .bin-card-top {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      color: var(--text-primary);
+      overflow: hidden;
+    }
+
+    .type-pill {
+      font-size: 8px;
+      font-weight: 800;
+      padding: 1px 4px;
+      border-radius: 2px;
+      flex-shrink: 0;
+    }
+
+    .type-vid { background: #1d4ed8; color: #dbeafe; }
+    .type-img { background: #0f766e; color: #ccfbf1; }
+    .type-aud { background: #b45309; color: #fef3c7; }
+
+    .bin-name {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      font-size: 10px;
+      font-weight: 600;
+    }
+
+    .bin-folder-tag {
+      font-size: 9px;
+      color: #64748b;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      padding-left: 2px;
+    }
+
+    .bin-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      margin-top: 1px;
+    }
+
+    .assign-pill {
+      flex: 1;
+      background: var(--bg-input);
+      color: var(--text-secondary);
+      border: 1px solid var(--border-strong);
+      padding: 3px 0;
+      font-size: 9px;
+      font-weight: 800;
+      border-radius: 3px;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.1s ease;
+    }
+
+    .assign-pill:hover {
+      border-color: #60a5fa;
+      color: #ffffff;
+    }
+
+    .assign-pill.assigned-deck {
+      background: #1d4ed8;
+      border-color: #60a5fa;
+      color: #ffffff;
+    }
+
+    .assign-pill.assigned-live-video {
+      background: var(--tally-red);
+      border-color: #fca5a5;
+      color: #ffffff;
+      box-shadow: 0 0 6px rgba(239, 68, 68, 0.6);
+    }
+
+    .assign-pill.assigned-live-audio {
+      background: var(--tally-green);
+      border-color: #6ee7b7;
+      color: #022c22;
+      box-shadow: 0 0 6px rgba(16, 185, 129, 0.6);
+    }
+
+    /* Main Tab Views Container */
+    .main-stage {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      min-height: 0;
+      background: var(--bg-root);
+      overflow: hidden;
+    }
+
+    .tab-view {
+      display: none;
+      flex: 1;
+      flex-direction: column;
+      min-width: 0;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .tab-view.active {
+      display: flex;
+    }
+
+    /* TAB 1: LIVE CONSOLE */
+    .multiview-section {
+      flex: 1;
+      display: grid;
+      grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+      gap: 8px;
+      padding: 7px 10px;
+      border-bottom: 1px solid var(--border-subtle);
+      min-width: 0;
+      min-height: 0;
+    }
+
+    .sources-multiview,
+    .program-multiview {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: 6px;
+      padding: 6px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      min-width: 0;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .pane-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-secondary);
+      flex-shrink: 0;
+      flex-wrap: wrap;
+    }
+
+    .three-monitors-grid {
+      flex: 1;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 7px;
+      min-width: 0;
+      min-height: 0;
+      align-items: center;
+      justify-items: center;
+    }
+
+    .mv-box {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      max-height: 100%;
+      background: #000000;
+      border: 2px solid var(--border-subtle);
+      border-radius: 4px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      min-width: 0;
+      min-height: 90px;
+    }
+
+    .mv-box.is-live {
+      border-color: var(--tally-red);
+    }
+
+    .mv-box video,
+    .mv-box img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      background: #000000;
+      display: none;
+    }
+
+    .mv-box video.visible,
+    .mv-box img.visible {
+      display: block;
+    }
+
+    .mv-empty-hint {
+      font-size: 10px;
+      color: #334155;
+      font-weight: 700;
+    }
+
+    .mv-top-bar {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 3px 6px;
+      background: linear-gradient(to bottom, rgba(0, 0, 0, 0.85), transparent);
+      font-size: 10px;
+      font-weight: 700;
+    }
+
+    .mv-cam-id {
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid var(--border-strong);
+      padding: 1px 5px;
+      border-radius: 3px;
+      color: #e2e8f0;
+    }
+
+    .mv-box.is-live .mv-cam-id {
+      background: var(--tally-red);
+      border-color: #fca5a5;
+      color: #ffffff;
+    }
+
+    .mv-freeze-badge {
+      background: var(--tally-cyan);
+      color: #042f2e;
+      padding: 1px 4px;
+      border-radius: 3px;
+      font-size: 9px;
+      font-weight: 800;
+      display: none;
+    }
+
+    .mv-box.is-frozen .mv-freeze-badge {
+      display: inline-block;
+    }
+
+    .mv-tally-strip {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 10;
+      height: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      font-size: 9px;
+      font-weight: 800;
+      background: rgba(15, 23, 42, 0.9);
+      border-top: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+    }
+
+    .mv-box.is-live .mv-tally-strip {
+      background: var(--tally-red);
+      border-top-color: #fca5a5;
+      color: #ffffff;
+    }
+
+    .tally-led {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #475569;
+    }
+
+    .mv-box.is-live .tally-led {
+      background: #ffffff;
+    }
+
+    .pgm-live-tag {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--tally-red);
+      font-weight: 800;
+    }
+
+    .pgm-live-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--tally-red);
+    }
+
+    .program-stage-wrap {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #040508;
+      border-radius: 4px;
+      overflow: hidden;
+      min-width: 0;
+      min-height: 140px;
+    }
+
+    .program-monitor-frame {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      aspect-ratio: 16 / 9;
+      max-width: 100%;
+      max-height: 100%;
+      background: #000000;
+      border: 2px solid var(--tally-red-dark);
+      border-radius: 4px;
+      overflow: hidden;
+    }
+
+    .program-monitor-frame video,
+    .program-monitor-frame img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      background: #000000;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .program-monitor-frame video.active,
+    .program-monitor-frame img.active {
+      opacity: 1;
+      z-index: 5;
+    }
+
+    .pgm-frozen-overlay {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      z-index: 25;
+      background: var(--tally-cyan);
+      color: #042f2e;
+      font-size: 9px;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 3px;
+      display: none;
+    }
+
+    .program-monitor-frame.is-frozen .pgm-frozen-overlay {
+      display: block;
+    }
+
+    /* Live Lower Third & News Ticker Overlay */
+    .overlay-lower-third {
+      position: absolute;
+      left: 4%;
+      bottom: 14%;
+      z-index: 20;
+      background: linear-gradient(90deg, rgba(15, 23, 42, 0.95), rgba(30, 58, 138, 0.92));
+      border-left: 4px solid #38bdf8;
+      padding: 5px 12px;
+      border-radius: 0 4px 4px 0;
+      display: none;
+      flex-direction: column;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.6);
+      max-width: 90%;
+    }
+
+    .overlay-lower-third.visible {
+      display: flex;
+    }
+
+    .lt-name {
+      font-size: 12px;
+      font-weight: 800;
+      color: #ffffff;
+    }
+
+    .lt-role {
+      font-size: 9px;
+      font-weight: 600;
+      color: #93c5fd;
+    }
+
+    .overlay-ticker {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 22px;
+      z-index: 22;
+      background: #b91c1c;
+      color: #ffffff;
+      font-size: 10px;
+      font-weight: 700;
+      display: none;
+      align-items: center;
+      overflow: hidden;
+      border-top: 1px solid #fca5a5;
+    }
+
+    .overlay-ticker.visible {
+      display: flex;
+    }
+
+    .ticker-badge {
+      background: #0f172a;
+      color: #ffffff;
+      padding: 0 8px;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      font-size: 9px;
+      font-weight: 800;
+      z-index: 2;
+      flex-shrink: 0;
+    }
+
+    .ticker-track {
+      white-space: nowrap;
+      padding-left: 100%;
+      animation: tickerScroll 18s linear infinite;
+    }
+
+    @keyframes tickerScroll {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-100%); }
+    }
+
+    /* Lower Control Console */
+    .control-deck-section {
+      flex: 1.06;
+      display: grid;
+      grid-template-columns: minmax(0, 1.38fr) minmax(0, 1.12fr);
+      gap: 8px;
+      padding: 7px 10px;
+      min-width: 0;
+      min-height: 0;
+    }
+
+    .deck-panel {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: 6px;
+      padding: 6px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      min-width: 0;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .video-strips-grid {
+      flex: 1;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+      min-width: 0;
+      min-height: 0;
+    }
+
+    .v-strip {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 5px;
+      padding: 5px 6px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 4px;
+      min-width: 0;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .v-strip.is-live {
+      border-color: var(--tally-red);
+      background: linear-gradient(to bottom, rgba(239, 68, 68, 0.08), var(--bg-card));
+    }
+
+    .strip-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      font-size: 10px;
+      font-weight: 700;
+      min-width: 0;
+    }
+
+    .strip-head span:first-child {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .key-cap {
+      font-family: ui-monospace, monospace;
+      font-size: 9px;
+      background: var(--bg-input);
+      border: 1px solid var(--border-strong);
+      color: var(--text-secondary);
+      padding: 1px 4px;
+      border-radius: 3px;
+      flex-shrink: 0;
+    }
+
+    .file-select-row {
+      display: flex;
+      gap: 3px;
+      min-width: 0;
+    }
+
+    select, input[type="text"] {
+      background: var(--bg-input);
+      color: var(--text-primary);
+      border: 1px solid var(--border-subtle);
+      padding: 5px 6px;
+      border-radius: 4px;
+      font-size: 11px;
+      outline: none;
+    }
+
+    select {
+      flex: 1;
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+      padding: 4px 4px;
+      font-size: 10px;
+      text-overflow: ellipsis;
+      overflow: hidden;
+      white-space: nowrap;
+    }
+
+    option {
+      background: var(--bg-panel);
+      color: var(--text-primary);
+    }
+
+    .timeline-row {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      min-width: 0;
+    }
+
+    .seek-slider {
+      flex: 1;
+      width: 100%;
+      height: 5px;
+      accent-color: #38bdf8;
+      cursor: pointer;
+      min-width: 0;
+    }
+
+    .time-readout {
+      font-family: ui-monospace, monospace;
+      font-size: 9px;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .ctrl-btn {
+      background: #1e2533;
+      color: var(--text-primary);
+      border: 1px solid var(--border-strong);
+      padding: 4px 6px;
+      border-radius: 4px;
+      font-size: 10px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .ctrl-btn:hover {
+      background: #2b3548;
+    }
+
+    .ctrl-btn.paused-state {
+      background: #d97706;
+      border-color: #fbbf24;
+      color: #ffffff;
+    }
+
+    .ctrl-btn.active-toggle {
+      background: var(--accent-blue);
+      border-color: #93c5fd;
+      color: #ffffff;
+    }
+
+    .transport-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 3px;
+      min-width: 0;
+    }
+
+    .transport-btns {
+      display: flex;
+      gap: 3px;
+      min-width: 0;
+    }
+
+    .chk-label {
+      display: flex;
+      align-items: center;
+      gap: 3px;
+      font-size: 10px;
+      color: var(--text-secondary);
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .strip-pushbuttons {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+      gap: 4px;
+      min-width: 0;
+    }
+
+    .push-freeze,
+    .push-take {
+      background: #1e2533;
+      color: var(--text-primary);
+      border: 1px solid var(--border-strong);
+      padding: 6px 2px;
+      border-radius: 4px;
+      font-size: 10px;
+      font-weight: 800;
+      cursor: pointer;
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      min-width: 0;
+    }
+
+    .push-freeze.active {
+      background: var(--tally-cyan);
+      color: #042f2e;
+      border-color: #67e8f9;
+    }
+
+    .v-strip.is-live .push-take {
+      background: var(--tally-red);
+      border-color: #fca5a5;
+      color: #ffffff;
+    }
+
+    /* Audio Channels inside Console */
+    .audio-channels {
+      flex: 1;
+      display: grid;
+      grid-template-rows: repeat(3, minmax(0, 1fr));
+      gap: 4px;
+      min-width: 0;
+      min-height: 0;
+    }
+
+    .a-strip {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 4px;
+      padding: 4px 6px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 4px;
+      min-width: 0;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .a-strip.is-live {
+      border-color: var(--tally-green);
+      background: linear-gradient(to right, rgba(16, 185, 129, 0.14), var(--bg-card));
+    }
+
+    .a-line-top,
+    .a-line-bot {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      min-width: 0;
+    }
+
+    .a-ch-tag {
+      font-size: 9px;
+      font-weight: 800;
+      padding: 2px 5px;
+      border-radius: 3px;
+      background: var(--bg-input);
+      border: 1px solid var(--border-strong);
+      color: var(--text-secondary);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .a-strip.is-live .a-ch-tag {
+      background: var(--tally-green);
+      border-color: #6ee7b7;
+      color: #022c22;
+    }
+
+    .fader-range {
+      width: 44px;
+      accent-color: var(--tally-green);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .a-onair-btn {
+      background: #1e2533;
+      color: var(--text-primary);
+      border: 1px solid var(--border-strong);
+      padding: 3px 7px;
+      border-radius: 4px;
+      font-size: 9px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .a-strip.is-live .a-onair-btn {
+      background: var(--tally-green);
+      border-color: #6ee7b7;
+      color: #022c22;
+    }
+
+    .quick-overlay-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      border-radius: 4px;
+      padding: 4px 8px;
+      font-size: 10px;
+      flex-shrink: 0;
+      flex-wrap: wrap;
+    }
+
+    /* DEDICATED STUDIO PAGES */
+    .page-container {
+      flex: 1;
+      padding: 12px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .studio-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: 6px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .card-title {
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #38bdf8;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .form-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .cue-add-row {
+      display: flex;
+      gap: 10px;
+      align-items: flex-end;
+    }
+
+    .form-field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+    }
+
+    .form-field label {
+      font-size: 11px;
+      color: var(--text-secondary);
+      font-weight: 600;
+    }
+
+    .table-scroll-wrap {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    .cue-table {
+      width: 100%;
+      min-width: 480px;
+      border-collapse: collapse;
+      font-size: 11px;
+    }
+
+    .cue-table th {
+      text-align: left;
+      padding: 7px 8px;
+      background: var(--bg-input);
+      color: var(--text-secondary);
+      border-bottom: 1px solid var(--border-strong);
+      font-size: 10px;
+      text-transform: uppercase;
+    }
+
+    .cue-table td {
+      padding: 7px 8px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .preset-list-box {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 4px;
+    }
+
+    .preset-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 5px;
+      padding: 7px 10px;
+    }
+
+    .preset-row.is-live-preset {
+      border-color: var(--accent-blue);
+      background: rgba(59, 130, 246, 0.14);
+    }
+
+    .preset-info {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .preset-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .preset-sub {
+      font-size: 10px;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .bus-card-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .bus-detail-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 6px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .bus-detail-card.active {
+      border-color: var(--tally-green);
+    }
+
+    /* Aspect Ratio Cards */
+    .ratio-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 10px;
+    }
+
+    .ratio-card {
+      background: var(--bg-card);
+      border: 2px solid var(--border-subtle);
+      border-radius: 6px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.12s ease;
+    }
+
+    .ratio-card:hover {
+      border-color: var(--border-strong);
+      background: var(--bg-elevated);
+    }
+
+    .ratio-card.active {
+      border-color: var(--accent-blue);
+      background: rgba(59, 130, 246, 0.14);
+    }
+
+    .ratio-preview-box {
+      border: 2px solid #38bdf8;
+      background: rgba(56, 189, 248, 0.12);
+      border-radius: 3px;
+    }
+
+    /* Footer */
+    .studio-footer {
+      min-height: 24px;
+      background: var(--bg-panel);
+      border-top: 1px solid var(--border-subtle);
+      padding: 3px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 10px;
+      color: var(--text-muted);
+      flex-shrink: 0;
+      flex-wrap: wrap;
+    }
+
+    /* Primary Screen Fullscreen Overlay */
+    #full-stage-overlay {
+      position: fixed;
+      inset: 0;
+      background: #000000;
+      z-index: 200;
+      display: none;
+      cursor: none;
+    }
+
+    #full-stage-overlay.active {
+      display: block;
+    }
+
+    #full-stage-overlay video,
+    #full-stage-overlay img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      opacity: 0;
+    }
+
+    #full-stage-overlay video.active,
+    #full-stage-overlay img.active {
+      opacity: 1;
+    }
+
+    @media (max-width: 1024px) {
+      body, html {
+        overflow-y: auto;
+        height: auto;
+        min-height: 100vh;
+      }
+
+      .app-shell {
+        height: auto;
+        min-height: 100vh;
+      }
+
+      .top-navbar {
+        flex-wrap: wrap;
+        padding: 6px 10px;
+      }
+
+      .nav-left {
+        width: 100%;
+        justify-content: space-between;
+      }
+
+      .nav-tabs {
+        order: 3;
+        width: 100%;
+        justify-content: flex-start;
+      }
+
+      .nav-right {
+        width: 100%;
+        justify-content: flex-end;
+        flex-wrap: wrap;
+      }
+
+      .workspace-body {
+        overflow: visible;
+      }
+
+      .left-sidebar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        bottom: 0;
+        width: 270px;
+        max-width: 84vw;
+        box-shadow: 6px 0 24px rgba(0, 0, 0, 0.75);
+        transform: translateX(0);
+      }
+
+      .left-sidebar.collapsed {
+        width: 270px;
+        transform: translateX(-105%);
+      }
+
+      .tab-view {
+        overflow: visible;
+      }
+
+      .multiview-section,
+      .control-deck-section {
+        grid-template-columns: minmax(0, 1fr);
+        flex: none;
+      }
+
+      .mv-box {
+        aspect-ratio: 16 / 9;
+        height: auto;
+      }
+
+      .program-stage-wrap {
+        min-height: 180px;
+      }
+
+      .deck-panel {
+        overflow: visible;
+      }
+
+      .audio-channels {
+        grid-template-rows: none;
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    @media (max-width: 680px) {
+      .brand-title {
+        font-size: 12px;
+      }
+
+      .three-monitors-grid,
+      .video-strips-grid,
+      .form-grid-2,
+      .bus-card-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      .cue-add-row {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .nav-right {
+        justify-content: space-between;
+      }
+
+      .hdr-btn {
+        padding: 6px 8px;
+        font-size: 10px;
+      }
+
+      .push-freeze,
+      .push-take,
+      .ctrl-btn {
+        padding: 7px 6px;
+        font-size: 11px;
+      }
+
+      .studio-footer {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="app-shell">
+    <!-- Top Header & Navigation Tabs -->
+    <header class="top-navbar">
+      <div class="nav-left">
+        <button class="sidebar-toggle-btn" id="toggle-sidebar-btn" title="Toggle Folder Sidebar">&#9776;</button>
+        <div class="brand-group">
+          <span class="live-pill">LIVE</span>
+          <span class="brand-title">StageCast Pro</span>
+        </div>
+
+        <nav class="nav-tabs">
+          <button class="tab-btn active" data-tab="tab-console">Live Console</button>
+          <button class="tab-btn" data-tab="tab-showlist">Show Cue List</button>
+          <button class="tab-btn" data-tab="tab-graphics">Graphics &amp; Overlays</button>
+          <button class="tab-btn" data-tab="tab-routing">Audio Routing</button>
+          <button class="tab-btn" data-tab="tab-display" id="display-tab-btn">Screen Size (16:9)</button>
+        </nav>
+      </div>
+
+      <div class="nav-right">
+        <div class="studio-clock" id="studio-clock">00:00:00</div>
+        <label class="hdr-btn" for="folder-loader">+ Folder</label>
+        <input type="file" id="folder-loader" webkitdirectory directory multiple style="display:none;">
+        <label class="hdr-btn hdr-btn-blue" for="media-loader">+ Files</label>
+        <input type="file" id="media-loader" accept="video/*,image/*,audio/*" multiple style="display:none;">
+        <button class="hdr-btn" id="open-hdmi-btn">HDMI Win</button>
+        <button class="hdr-btn hdr-btn-red" id="fullscreen-here-btn">Fullscreen</button>
+      </div>
+    </header>
+
+    <!-- Main Workspace Body -->
+    <div class="workspace-body">
+      <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+
+      <!-- Collapsible Left Folder Tree & Media Sidebar -->
+      <aside class="left-sidebar" id="left-sidebar">
+        <div class="sb-section-head">
+          <span>Folder Tree</span>
+          <div style="display:flex; gap:4px;">
+            <button class="sb-mini-btn" id="new-folder-btn">+ New</button>
+            <button class="sb-mini-btn" id="close-sidebar-btn" title="Close Sidebar">&times;</button>
+          </div>
+        </div>
+        <div class="folder-tree" id="folder-tree"></div>
+
+        <!-- Category Filter Tabs: All / Videos / Images / Music -->
+        <div class="cat-filter-bar" id="cat-filter-bar">
+          <button class="cat-pill active" data-cat="all">All</button>
+          <button class="cat-pill" data-cat="video">Videos</button>
+          <button class="cat-pill" data-cat="image">Images</button>
+          <button class="cat-pill" data-cat="audio">Music</button>
+        </div>
+
+        <div class="sb-section-head">
+          <span id="current-folder-label">All Media (0)</span>
+          <span style="font-size:9px; color:#64748b;">Active Screen</span>
+        </div>
+        <div class="media-bin-list" id="media-bin-list"></div>
+      </aside>
+
+      <!-- Tab Content Views -->
+      <main class="main-stage">
+
+        <!-- TAB 1: LIVE CONSOLE (HOME) -->
+        <div class="tab-view active" id="tab-console">
+          <section class="multiview-section">
+            <div class="sources-multiview">
+              <div class="pane-label">
+                <span>Input Multiviewer (Tap monitor to take live)</span>
+                <span id="mv-ratio-badge" style="color:#38bdf8;">16:9 Monitors</span>
+              </div>
+              <div class="three-monitors-grid" id="monitors-grid"></div>
+            </div>
+
+            <div class="program-multiview">
+              <div class="pane-label">
+                <div class="pgm-live-tag">
+                  <span class="pgm-live-dot"></span>
+                  <span id="live-status-text">PROGRAM OUT • SCREEN 1</span>
+                </div>
+                <span id="hdmi-win-status" style="color:#64748b;">HDMI: Closed</span>
+              </div>
+              <div class="program-stage-wrap">
+                <div class="program-monitor-frame" id="program-screen">
+                  <div class="pgm-frozen-overlay">FRAME FROZEN</div>
+                  <div class="overlay-lower-third" id="pgm-lt-box">
+                    <span class="lt-name" id="pgm-lt-name"></span>
+                    <span class="lt-role" id="pgm-lt-role"></span>
+                  </div>
+                  <div class="overlay-ticker" id="pgm-ticker-box">
+                    <span class="ticker-badge">LIVE</span>
+                    <div class="ticker-track" id="pgm-ticker-text"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="control-deck-section">
+            <div class="deck-panel">
+              <div class="pane-label">
+                <span>Video Switcher Bus ([A][S][D])</span>
+                <div style="display:flex; gap:5px;">
+                  <button class="ctrl-btn" id="freeze-live-btn">Freeze [F]</button>
+                  <button class="ctrl-btn" id="blackout-btn">Blackout [B]</button>
+                </div>
+              </div>
+              <div class="video-strips-grid" id="video-strips-grid"></div>
+            </div>
+
+            <div class="deck-panel">
+              <div class="pane-label">
+                <span id="live-audio-status" style="color:#10b981;">Audio Mixer • CH 1 On Air</span>
+                <div style="display:flex; gap:5px; align-items:center;">
+                  <span id="active-bus-badge" style="color:#38bdf8;">1 Bus Active</span>
+                  <button class="ctrl-btn" id="mute-audio-btn">Mute [Space]</button>
+                </div>
+              </div>
+
+              <div class="audio-channels" id="audio-channels"></div>
+
+              <div class="quick-overlay-strip">
+                <span style="font-weight:700; color:#94a3b8;">LIVE GRAPHICS:</span>
+                <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                  <button class="ctrl-btn" id="quick-lt-btn">Lower Third: OFF</button>
+                  <button class="ctrl-btn" id="quick-ticker-btn">News Ticker: OFF</button>
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <!-- TAB 2: SHOW CUE LIST -->
+        <div class="tab-view" id="tab-showlist">
+          <div class="page-container">
+            <div class="studio-card">
+              <div class="card-title">
+                <span>Add Event Cue to Master Show List</span>
+                <span style="font-size:10px; color:#94a3b8;">One-click live firing</span>
+              </div>
+              <div class="form-grid-2">
+                <div class="form-field">
+                  <label>Cue Title / Program Item</label>
+                  <input type="text" id="cue-title-input" placeholder="e.g., 01. Welcome Video / National Anthem">
+                </div>
+                <div class="form-field">
+                  <label>Select Media File</label>
+                  <select id="cue-media-select"></select>
+                </div>
+              </div>
+              <div class="cue-add-row">
+                <div class="form-field" style="flex:1;">
+                  <label>Target Deck / Channel</label>
+                  <select id="cue-target-select">
+                    <option value="V1">Video Screen 1 (ON AIR)</option>
+                    <option value="V2">Video Screen 2 (ON AIR)</option>
+                    <option value="V3">Video Screen 3 (ON AIR)</option>
+                    <option value="A1">Audio Channel 1 (ON AIR)</option>
+                    <option value="A2">Audio Channel 2 (ON AIR)</option>
+                    <option value="A3">Audio Channel 3 (ON AIR)</option>
+                  </select>
+                </div>
+                <button class="hdr-btn hdr-btn-blue" id="add-cue-btn" style="padding:7px 14px;">+ Add Cue</button>
+              </div>
+            </div>
+
+            <div class="studio-card" style="flex:1;">
+              <div class="card-title">
+                <span>Master Show Running Order</span>
+                <button class="ctrl-btn" id="clear-cues-btn">Clear All</button>
+              </div>
+              <div class="table-scroll-wrap">
+                <table class="cue-table">
+                  <thead>
+                    <tr>
+                      <th>#</th>
+                      <th>Program Item</th>
+                      <th>Media File</th>
+                      <th>Target</th>
+                      <th>Action</th>
+                    </tr>
+                  </thead>
+                  <tbody id="cue-table-body"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 3: GRAPHICS & OVERLAYS (CUSTOM PRESET CREATOR - NO DEFAULTS) -->
+        <div class="tab-view" id="tab-graphics">
+          <div class="page-container">
+            <div class="studio-card">
+              <div class="card-title">
+                <span>Create &amp; Control Lower Third (Blank by Default)</span>
+                <div style="display:flex; gap:6px;">
+                  <button class="ctrl-btn" id="clear-lt-btn">Clear</button>
+                  <button class="ctrl-btn" id="tab-lt-toggle">Lower Third: OFF</button>
+                </div>
+              </div>
+              <div class="form-grid-2">
+                <div class="form-field">
+                  <label>Speaker / Presenter Name</label>
+                  <input type="text" id="lt-name-input" value="" placeholder="Type speaker name here...">
+                </div>
+                <div class="form-field">
+                  <label>Designation / Subtitle (Optional)</label>
+                  <input type="text" id="lt-role-input" value="" placeholder="Type designation or topic here...">
+                </div>
+              </div>
+              <div style="display:flex; justify-content:flex-end;">
+                <button class="hdr-btn hdr-btn-blue" id="save-lt-preset-btn">+ Save Lower Third Preset</button>
+              </div>
+              <div class="preset-list-box" id="lt-presets-list"></div>
+            </div>
+
+            <div class="studio-card">
+              <div class="card-title">
+                <span>Create &amp; Control Scrolling News Ticker (Blank by Default)</span>
+                <div style="display:flex; gap:6px;">
+                  <button class="ctrl-btn" id="clear-ticker-btn">Clear</button>
+                  <button class="ctrl-btn" id="tab-ticker-toggle">News Ticker: OFF</button>
+                </div>
+              </div>
+              <div class="form-field">
+                <label>Ticker Announcement Text</label>
+                <input type="text" id="ticker-text-input" value="" placeholder="Type scrolling announcement message here...">
+              </div>
+              <div style="display:flex; justify-content:flex-end;">
+                <button class="hdr-btn hdr-btn-blue" id="save-ticker-preset-btn">+ Save Ticker Preset</button>
+              </div>
+              <div class="preset-list-box" id="ticker-presets-list"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 4: MULTI-BUS AUDIO ROUTING -->
+        <div class="tab-view" id="tab-routing">
+          <div class="page-container">
+            <div class="studio-card">
+              <div class="card-title">
+                <span>Simultaneous Multi-Bus Audio Output Routing</span>
+                <button class="hdr-btn hdr-btn-blue" id="scan-audio-btn">Detect Audio Devices</button>
+              </div>
+              <p style="font-size:11px; color:#94a3b8;">
+                Route live audio simultaneously to up to 3 hardware outputs (PC Speakers, AUX/Headphones, and HDMI Projector Audio).
+              </p>
+
+              <div class="bus-card-grid">
+                <div class="bus-detail-card active" id="sink-slot-1">
+                  <div style="display:flex; justify-content:space-between; align-items:center;">
+                    <strong style="font-size:12px;">BUS OUT 1 (Primary)</strong>
+                    <input type="checkbox" id="sink-enable-1" checked>
+                  </div>
+                  <select id="sink-select-1"><option value="default">Default System Output</option></select>
+                </div>
+
+                <div class="bus-detail-card" id="sink-slot-2">
+                  <div style="display:flex; justify-content:space-between; align-items:center;">
+                    <strong style="font-size:12px;">BUS OUT 2 (AUX / Monitor)</strong>
+                    <input type="checkbox" id="sink-enable-2">
+                  </div>
+                  <select id="sink-select-2"><option value="default">Default System Output</option></select>
+                </div>
+
+                <div class="bus-detail-card" id="sink-slot-3">
+                  <div style="display:flex; justify-content:space-between; align-items:center;">
+                    <strong style="font-size:12px;">BUS OUT 3 (HDMI Audio)</strong>
+                    <input type="checkbox" id="sink-enable-3">
+                  </div>
+                  <select id="sink-select-3"><option value="default">Default System Output</option></select>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 5: SCREEN SIZE & ASPECT RATIO (DEFAULT 16:9) -->
+        <div class="tab-view" id="tab-display">
+          <div class="page-container">
+            <div class="studio-card">
+              <div class="card-title">
+                <span>Output Screen Aspect Ratio (Default: 16:9)</span>
+                <span id="current-ratio-status" style="color:#10b981;">Active: 16:9 Widescreen</span>
+              </div>
+              <p style="font-size:11px; color:#94a3b8;">
+                Choose the display aspect ratio for your Multiviewer Monitors, Program Output, and External HDMI Window.
+              </p>
+
+              <div class="ratio-grid" id="ratio-grid">
+                <div class="ratio-card active" data-ratio="16/9" data-label="16:9">
+                  <div class="ratio-preview-box" style="width:64px; height:36px;"></div>
+                  <strong style="font-size:12px;">16:9 Widescreen (Default)</strong>
+                  <span style="font-size:10px; color:#94a3b8;">Standard HD / Full HD Projector</span>
+                </div>
+
+                <div class="ratio-card" data-ratio="4/3" data-label="4:3">
+                  <div class="ratio-preview-box" style="width:52px; height:39px;"></div>
+                  <strong style="font-size:12px;">4:3 Standard</strong>
+                  <span style="font-size:10px; color:#94a3b8;">Classic Hall / Lecture Projector</span>
+                </div>
+
+                <div class="ratio-card" data-ratio="21/9" data-label="21:9">
+                  <div class="ratio-preview-box" style="width:74px; height:32px;"></div>
+                  <strong style="font-size:12px;">21:9 Cinema / LED Wall</strong>
+                  <span style="font-size:10px; color:#94a3b8;">Wide Stage LED Backdrop</span>
+                </div>
+
+                <div class="ratio-card" data-ratio="9/16" data-label="9:16">
+                  <div class="ratio-preview-box" style="width:26px; height:46px;"></div>
+                  <strong style="font-size:12px;">9:16 Vertical</strong>
+                  <span style="font-size:10px; color:#94a3b8;">Portrait Display / Mobile Stream</span>
+                </div>
+
+                <div class="ratio-card" data-ratio="1/1" data-label="1:1">
+                  <div class="ratio-preview-box" style="width:42px; height:42px;"></div>
+                  <strong style="font-size:12px;">1:1 Square</strong>
+                  <span style="font-size:10px; color:#94a3b8;">Square Panel / Social Feed</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="studio-card">
+              <div class="card-title">
+                <span>Video &amp; Image Scaling Mode</span>
+              </div>
+              <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                <button class="hdr-btn hdr-btn-blue" id="fit-contain-btn">Fit Inside Frame (No Cropping)</button>
+                <button class="hdr-btn" id="fit-cover-btn">Fill Entire Frame (Stretch/Crop to Fit)</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </main>
+    </div>
+
+    <!-- Bottom Status Strip -->
+    <footer class="studio-footer">
+      <span>Video: [1][2][3] On Air &bull; [A][S][D] Stop/Play &bull; [Q][W][E] Freeze &bull; [B] Blackout</span>
+      <span>Audio: [4][5][6] On Air &bull; [Z][X][C] Stop/Play &bull; [Space] Mute &bull; [Esc] Exit</span>
+    </footer>
+  </div>
+
+  <div id="full-stage-overlay"></div>
+
+  <script>
+    const IMAGE_EXTS = ['.jpg', '.jpeg', '.png', '.gif', '.webp', '.bmp', '.svg', '.avif', '.ico'];
+    const VIDEO_EXTS = ['.mp4', '.webm', '.mov', '.mkv', '.avi', '.m4v', '.ogv', '.3gp'];
+    const AUDIO_EXTS = ['.mp3', '.wav', '.ogg', '.m4a', '.aac', '.flac', '.opus', '.wma'];
+
+    function detectPlayableCategory(name, mime) {
+      const lower = (name || '').toLowerCase();
+      if (IMAGE_EXTS.some(ext => lower.endsWith(ext))) return 'image';
+      if (VIDEO_EXTS.some(ext => lower.endsWith(ext))) return 'video';
+      if (AUDIO_EXTS.some(ext => lower.endsWith(ext))) return 'audio';
+
+      if (mime) {
+        if (mime.startsWith('image/')) return 'image';
+        if (mime.startsWith('video/')) return 'video';
+        if (mime.startsWith('audio/')) return 'audio';
+      }
+      return null;
+    }
+
+    function formatSeconds(sec) {
+      if (!isFinite(sec) || sec < 0) return '00:00';
+      const total = Math.floor(sec);
+      const m = Math.floor(total / 60);
+      const s = total % 60;
+      return String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+    }
+
+    function updateClock() {
+      const now = new Date();
+      const hh = String(now.getHours()).padStart(2, '0');
+      const mm = String(now.getMinutes()).padStart(2, '0');
+      const ss = String(now.getSeconds()).padStart(2, '0');
+      const el = document.getElementById('studio-clock');
+      if (el) el.textContent = hh + ':' + mm + ':' + ss;
+    }
+    setInterval(updateClock, 1000);
+    updateClock();
+
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.tab-view').forEach(v => v.classList.remove('active'));
+        btn.classList.add('active');
+        const target = document.getElementById(btn.dataset.tab);
+        if (target) target.classList.add('active');
+      });
+    });
+
+    const leftSidebar = document.getElementById('left-sidebar');
+    const sidebarBackdrop = document.getElementById('sidebar-backdrop');
+
+    function isMobileViewport() {
+      return window.innerWidth <= 1024;
+    }
+
+    function syncSidebarState(forceCollapsed) {
+      if (typeof forceCollapsed === 'boolean') {
+        leftSidebar.classList.toggle('collapsed', forceCollapsed);
+      }
+      const isOpen = !leftSidebar.classList.contains('collapsed');
+      sidebarBackdrop.classList.toggle('active', isMobileViewport() && isOpen);
+    }
+
+    if (isMobileViewport()) {
+      leftSidebar.classList.add('collapsed');
+    }
+
+    document.getElementById('toggle-sidebar-btn').addEventListener('click', () => {
+      leftSidebar.classList.toggle('collapsed');
+      syncSidebarState();
+    });
+
+    document.getElementById('close-sidebar-btn').addEventListener('click', () => {
+      syncSidebarState(true);
+    });
+
+    sidebarBackdrop.addEventListener('click', () => {
+      syncSidebarState(true);
+    });
+
+    window.addEventListener('resize', () => {
+      syncSidebarState();
+    });
+
+    const folderPaths = new Set(['All Media']);
+    let selectedFolderPath = 'All Media';
+    let selectedCategoryFilter = 'all';
+    const mediaRegistry = [];
+    const showCues = [];
+
+    const decks = [
+      { id: 1, keySend: '1', keyFreeze: 'Q', keyToggle: 'A', mediaId: -1, loop: true, frozen: false, paused: false, isSeeking: false },
+      { id: 2, keySend: '2', keyFreeze: 'W', keyToggle: 'S', mediaId: -1, loop: true, frozen: false, paused: false, isSeeking: false },
+      { id: 3, keySend: '3', keyFreeze: 'E', keyToggle: 'D', mediaId: -1, loop: true, frozen: false, paused: false, isSeeking: false }
+    ];
+
+    const audioDecks = [
+      { id: 1, keySend: '4', keyToggle: 'Z', mediaId: -1, loop: false, volume: 1.0, isSeeking: false },
+      { id: 2, keySend: '5', keyToggle: 'X', mediaId: -1, loop: false, volume: 1.0, isSeeking: false },
+      { id: 3, keySend: '6', keyToggle: 'C', mediaId: -1, loop: false, volume: 1.0, isSeeking: false }
+    ];
+
+    let liveDeckId = 1;
+    let isBlackout = false;
+    let hdmiWindow = null;
+
+    let liveAudioId = 1;
+    let isAudioMuted = false;
+
+    let isLowerThirdOn = false;
+    let isTickerOn = false;
+    let ltPresets = [];
+    let tickerPresets = [];
+
+    try {
+      const savedLt = localStorage.getItem('stagecast_lt_presets');
+      if (savedLt) ltPresets = JSON.parse(savedLt);
+      const savedTk = localStorage.getItem('stagecast_ticker_presets');
+      if (savedTk) tickerPresets = JSON.parse(savedTk);
+    } catch (e) {}
+
+    function savePresetsToStorage() {
+      try {
+        localStorage.setItem('stagecast_lt_presets', JSON.stringify(ltPresets));
+        localStorage.setItem('stagecast_ticker_presets', JSON.stringify(tickerPresets));
+      } catch (e) {}
+    }
+
+    let activeAspectRatio = '16/9';
+    let activeAspectLabel = '16:9';
+    let activeObjectFit = 'contain';
+
+    let audioCtx = null;
+    let masterBusGain = null;
+    let directDefaultGain = null;
+    let mixDestination = null;
+
+    const busOutputs = [
+      { id: 1, enabled: true, sinkId: 'default', player: new Audio() },
+      { id: 2, enabled: false, sinkId: 'default', player: new Audio() },
+      { id: 3, enabled: false, sinkId: 'default', player: new Audio() }
+    ];
+
+    function ensureAudioRouter() {
+      if (!audioCtx) {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new AudioContextClass();
+
+        masterBusGain = audioCtx.createGain();
+        masterBusGain.gain.value = 1.0;
+
+        directDefaultGain = audioCtx.createGain();
+        directDefaultGain.gain.value = 1.0;
+
+        mixDestination = audioCtx.createMediaStreamDestination();
+
+        masterBusGain.connect(directDefaultGain);
+        directDefaultGain.connect(audioCtx.destination);
+        masterBusGain.connect(mixDestination);
+
+        busOutputs.forEach(bus => {
+          bus.player.srcObject = mixDestination.stream;
+          bus.player.autoplay = true;
+          bus.player.muted = true;
+          if (bus.id > 1 && bus.enabled) {
+            bus.player.muted = isAudioMuted;
+            bus.player.play().catch(() => {});
+          }
+          applySinkToElement(bus.player, bus.sinkId);
+        });
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume().catch(() => {});
+      }
+    }
+
+    function connectElementToRouter(mediaEl, gainValue) {
+      ensureAudioRouter();
+      mediaEl.muted = false;
+      mediaEl.volume = 1.0;
+
+      if (!mediaEl._routedNode) {
+        const source = audioCtx.createMediaElementSource(mediaEl);
+        const gainNode = audioCtx.createGain();
+        gainNode.gain.value = gainValue;
+        source.connect(gainNode);
+        gainNode.connect(masterBusGain);
+        mediaEl._routedNode = source;
+        mediaEl._gainNode = gainNode;
+      } else {
+        mediaEl._gainNode.gain.value = gainValue;
+      }
+      return mediaEl._gainNode;
+    }
+
+    async function applySinkToElement(el, sinkId) {
+      if (typeof el.setSinkId === 'function') {
+        try {
+          await el.setSinkId(sinkId);
+        } catch (err) {}
+      }
+    }
+
+    function updateBusStates() {
+      let activeCount = 0;
+      let anyDefaultEnabled = false;
+
+      busOutputs.forEach(bus => {
+        const chk = document.getElementById('sink-enable-' + bus.id);
+        const sel = document.getElementById('sink-select-' + bus.id);
+        const slot = document.getElementById('sink-slot-' + bus.id);
+
+        bus.enabled = chk ? chk.checked : bus.enabled;
+        bus.sinkId = sel ? sel.value : bus.sinkId;
+
+        if (slot) slot.classList.toggle('active', bus.enabled);
+        if (bus.enabled) activeCount++;
+
+        const isDefaultDevice = !bus.sinkId || bus.sinkId === 'default';
+        if (bus.enabled && isDefaultDevice) {
+          anyDefaultEnabled = true;
+          bus.player.muted = true;
+        } else {
+          bus.player.muted = !bus.enabled || isAudioMuted;
+          if (bus.enabled && audioCtx) {
+            bus.player.play().catch(() => {});
+          }
+        }
+      });
+
+      if (directDefaultGain) {
+        directDefaultGain.gain.value = (anyDefaultEnabled && !isAudioMuted) ? 1.0 : 0.0;
+      }
+
+      const badge = document.getElementById('active-bus-badge');
+      if (badge) badge.textContent = activeCount + ' Bus Active';
+    }
+
+    function registerFolderHierarchy(fullPath) {
+      if (!fullPath || fullPath === 'All Media') return;
+      const parts = fullPath.split('/').filter(Boolean);
+      let acc = '';
+      parts.forEach(part => {
+        acc = acc ? (acc + '/' + part) : part;
+        folderPaths.add(acc);
+      });
+    }
+
+    function registerMediaFile(file, customFolder) {
+      const category = detectPlayableCategory(file.name, file.type);
+      if (!category) return -1;
+
+      const existing = mediaRegistry.find(m => m.name === file.name && m.size === file.size);
+      if (existing) return existing.id;
+
+      let folderPath = customFolder || 'Local Files';
+      if (!customFolder && file.webkitRelativePath) {
+        const parts = file.webkitRelativePath.split('/').filter(Boolean);
+        if (parts.length > 1) {
+          parts.pop();
+          folderPath = parts.join('/');
+        }
+      }
+      registerFolderHierarchy(folderPath);
+
+      const id = mediaRegistry.length;
+      mediaRegistry.push({
+        id,
+        name: file.name,
+        size: file.size,
+        file,
+        url: URL.createObjectURL(file),
+        category,
+        folderPath
+      });
+      return id;
+    }
+
+    document.querySelectorAll('.cat-pill').forEach(pill => {
+      pill.addEventListener('click', () => {
+        document.querySelectorAll('.cat-pill').forEach(p => p.classList.remove('active'));
+        pill.classList.add('active');
+        selectedCategoryFilter = pill.dataset.cat;
+        renderSidebar();
+      });
+    });
+
+    function renderSidebar() {
+      const treeEl = document.getElementById('folder-tree');
+      const binListEl = document.getElementById('media-bin-list');
+      const folderLabelEl = document.getElementById('current-folder-label');
+
+      treeEl.innerHTML = '';
+
+      const sortedPaths = ['All Media', ...Array.from(folderPaths).filter(p => p !== 'All Media').sort()];
+
+      sortedPaths.forEach(path => {
+        const isRootAll = path === 'All Media';
+        const parts = path.split('/');
+        const depth = isRootAll ? 0 : parts.length - 1;
+        const leafName = isRootAll ? 'All Media' : parts[parts.length - 1];
+
+        const count = isRootAll
+          ? mediaRegistry.length
+          : mediaRegistry.filter(m => m.folderPath === path || m.folderPath.startsWith(path + '/')).length;
+
+        const node = document.createElement('div');
+        node.className = 'tree-node' + (selectedFolderPath === path ? ' active' : '');
+        node.style.paddingLeft = (7 + depth * 12) + 'px';
+
+        const branchPrefix = isRootAll ? '&#128193;' : (depth > 0 ? '&#9492;&#9472; &#128194;' : '&#128194;');
+        node.innerHTML =
+          '<div class="tree-label-wrap">' +
+            '<span class="tree-branch">' + branchPrefix + '</span>' +
+            '<span class="tree-name" title="' + path + '">' + leafName + '</span>' +
+          '</div>' +
+          '<span class="folder-count">' + count + '</span>';
+
+        node.addEventListener('click', () => {
+          selectedFolderPath = path;
+          renderSidebar();
+          refreshAllDropdowns();
+        });
+        treeEl.appendChild(node);
+      });
+
+      const filtered = mediaRegistry.filter(item => {
+        const folderMatch = selectedFolderPath === 'All Media' ||
+          item.folderPath === selectedFolderPath ||
+          item.folderPath.startsWith(selectedFolderPath + '/');
+        const catMatch = selectedCategoryFilter === 'all' || item.category === selectedCategoryFilter;
+        return folderMatch && catMatch;
+      });
+
+      const shortTitle = selectedFolderPath === 'All Media'
+        ? 'All Media'
+        : selectedFolderPath.split('/').pop();
+      folderLabelEl.textContent = shortTitle + ' (' + filtered.length + ')';
+
+      binListEl.innerHTML = '';
+
+      filtered.forEach(item => {
+        const card = document.createElement('div');
+        card.className = 'bin-card';
+
+        const pillClass = item.category === 'audio' ? 'type-aud' : (item.category === 'image' ? 'type-img' : 'type-vid');
+        const pillText = item.category === 'audio' ? 'AUD' : (item.category === 'image' ? 'IMG' : 'VID');
+
+        const top = document.createElement('div');
+        top.className = 'bin-card-top';
+        top.innerHTML = '<span class="type-pill ' + pillClass + '">' + pillText + '</span><span class="bin-name" title="' + item.name + '">' + item.name + '</span>';
+
+        const folderInfo = document.createElement('div');
+        folderInfo.className = 'bin-folder-tag';
+        folderInfo.title = 'Folder: ' + item.folderPath;
+        folderInfo.innerHTML = '&#128194; ' + item.folderPath;
+
+        const actions = document.createElement('div');
+        actions.className = 'bin-actions';
+
+        let anyAssigned = false;
+
+        if (item.category === 'audio') {
+          [1, 2, 3].forEach(ch => {
+            const b = document.createElement('button');
+            b.className = 'assign-pill';
+            const aDeck = audioDecks.find(d => d.id === ch);
+            const isAssigned = aDeck && aDeck.mediaId === item.id;
+            const isLiveNow = isAssigned && !isAudioMuted && liveAudioId === ch;
+
+            if (isLiveNow) {
+              b.classList.add('assigned-live-audio');
+              b.textContent = 'CH ' + ch + ' • LIVE';
+              anyAssigned = true;
+            } else if (isAssigned) {
+              b.classList.add('assigned-deck');
+              b.textContent = 'CH ' + ch + ' • SET';
+              anyAssigned = true;
+            } else {
+              b.textContent = 'CH ' + ch;
+            }
+
+            b.addEventListener('click', () => {
+              if (isAssigned) {
+                setLiveAudioDeck(ch);
+              } else {
+                assignAudioToDeck(ch, item.id);
+              }
+            });
+            actions.appendChild(b);
+          });
+        } else {
+          [1, 2, 3].forEach(scr => {
+            const b = document.createElement('button');
+            b.className = 'assign-pill';
+            const vDeck = decks.find(d => d.id === scr);
+            const isAssigned = vDeck && vDeck.mediaId === item.id;
+            const isLiveNow = isAssigned && !isBlackout && liveDeckId === scr;
+
+            if (isLiveNow) {
+              b.classList.add('assigned-live-video');
+              b.textContent = 'SCR ' + scr + ' • LIVE';
+              anyAssigned = true;
+            } else if (isAssigned) {
+              b.classList.add('assigned-deck');
+              b.textContent = 'SCR ' + scr + ' • SET';
+              anyAssigned = true;
+            } else {
+              b.textContent = 'SCR ' + scr;
+            }
+
+            b.addEventListener('click', () => {
+              if (isAssigned) {
+                setLiveDeck(scr);
+              } else {
+                assignVisualToDeck(scr, item.id);
+              }
+            });
+            actions.appendChild(b);
+          });
+        }
+
+        if (anyAssigned) {
+          card.classList.add('has-assignment');
+        }
+
+        card.appendChild(top);
+        card.appendChild(folderInfo);
+        card.appendChild(actions);
+        binListEl.appendChild(card);
+      });
+    }
+
+    document.getElementById('new-folder-btn').addEventListener('click', () => {
+      const name = prompt('Enter new folder name (use / for subfolder, e.g., Event/Videos):');
+      if (name && name.trim()) {
+        const clean = name.trim().replace(/^\/+|\/+$/g, '');
+        registerFolderHierarchy(clean);
+        selectedFolderPath = clean;
+        renderSidebar();
+      }
+    });
+
+    const monitorsGrid = document.getElementById('monitors-grid');
+    const videoStripsGrid = document.getElementById('video-strips-grid');
+    const audioChannels = document.getElementById('audio-channels');
+    const programScreen = document.getElementById('program-screen');
+    const fullStageOverlay = document.getElementById('full-stage-overlay');
+    const liveStatusText = document.getElementById('live-status-text');
+    const liveAudioStatus = document.getElementById('live-audio-status');
+    const hdmiWinStatus = document.getElementById('hdmi-win-status');
+    const freezeLiveBtn = document.getElementById('freeze-live-btn');
+    const blackoutBtn = document.getElementById('blackout-btn');
+    const muteAudioBtn = document.getElementById('mute-audio-btn');
+
+    const domRefs = {
+      preview: {},
+      program: {},
+      full: {},
+      audio: {}
+    };
+
+    function buildVideoUI() {
+      monitorsGrid.innerHTML = '';
+      videoStripsGrid.innerHTML = '';
+
+      decks.forEach(deck => {
+        const mvBox = document.createElement('div');
+        mvBox.className = 'mv-box' + (deck.id === liveDeckId ? ' is-live' : '');
+        mvBox.addEventListener('click', () => setLiveDeck(deck.id));
+
+        const emptyHint = document.createElement('span');
+        emptyHint.className = 'mv-empty-hint';
+        emptyHint.textContent = 'NO SIGNAL';
+
+        const topBar = document.createElement('div');
+        topBar.className = 'mv-top-bar';
+
+        const camId = document.createElement('span');
+        camId.className = 'mv-cam-id';
+        camId.textContent = 'SCR ' + deck.id;
+
+        const freezeBadge = document.createElement('span');
+        freezeBadge.className = 'mv-freeze-badge';
+        freezeBadge.textContent = 'FROZEN';
+
+        topBar.appendChild(camId);
+        topBar.appendChild(freezeBadge);
+
+        const tallyStrip = document.createElement('div');
+        tallyStrip.className = 'mv-tally-strip';
+
+        const led = document.createElement('span');
+        led.className = 'tally-led';
+
+        const tallyText = document.createElement('span');
+        tallyText.textContent = deck.id === liveDeckId ? 'ON AIR' : 'STANDBY';
+
+        tallyStrip.appendChild(led);
+        tallyStrip.appendChild(tallyText);
+
+        const prevVid = document.createElement('video');
+        prevVid.muted = true;
+        prevVid.playsInline = true;
+        prevVid.loop = deck.loop;
+
+        const prevImg = document.createElement('img');
+        prevImg.alt = '';
+
+        mvBox.appendChild(emptyHint);
+        mvBox.appendChild(prevVid);
+        mvBox.appendChild(prevImg);
+        mvBox.appendChild(topBar);
+        mvBox.appendChild(tallyStrip);
+        monitorsGrid.appendChild(mvBox);
+
+        const progVid = document.createElement('video');
+        progVid.playsInline = true;
+        progVid.loop = deck.loop;
+        const progImg = document.createElement('img');
+        progImg.alt = '';
+        programScreen.appendChild(progVid);
+        programScreen.appendChild(progImg);
+        domRefs.program[deck.id] = { vid: progVid, img: progImg };
+
+        const fullVid = document.createElement('video');
+        fullVid.playsInline = true;
+        fullVid.loop = deck.loop;
+        const fullImg = document.createElement('img');
+        fullImg.alt = '';
+        fullStageOverlay.appendChild(fullVid);
+        fullStageOverlay.appendChild(fullImg);
+        domRefs.full[deck.id] = { vid: fullVid, img: fullImg };
+
+        const strip = document.createElement('div');
+        strip.className = 'v-strip' + (deck.id === liveDeckId ? ' is-live' : '');
+
+        const stripHead = document.createElement('div');
+        stripHead.className = 'strip-head';
+        stripHead.innerHTML = '<span>SCREEN ' + deck.id + '</span><span class="key-cap">KEY ' + deck.keySend + '</span>';
+
+        const fileRow = document.createElement('div');
+        fileRow.className = 'file-select-row';
+
+        const select = document.createElement('select');
+        select.id = 'deck-select-' + deck.id;
+        select.addEventListener('change', (e) => {
+          assignVisualToDeck(deck.id, parseInt(e.target.value, 10));
+        });
+
+        const fileInput = document.createElement('input');
+        fileInput.type = 'file';
+        fileInput.accept = 'video/*,image/*';
+        fileInput.style.display = 'none';
+        fileInput.addEventListener('change', (e) => {
+          const file = e.target.files[0];
+          if (file) {
+            const id = registerMediaFile(file, selectedFolderPath === 'All Media' ? 'Local Files' : selectedFolderPath);
+            if (id >= 0) {
+              renderSidebar();
+              refreshAllDropdowns();
+              assignVisualToDeck(deck.id, id);
+            }
+          }
+        });
+
+        const browseBtn = document.createElement('button');
+        browseBtn.type = 'button';
+        browseBtn.className = 'ctrl-btn';
+        browseBtn.textContent = '...';
+        browseBtn.addEventListener('click', () => fileInput.click());
+
+        fileRow.appendChild(select);
+        fileRow.appendChild(browseBtn);
+        fileRow.appendChild(fileInput);
+
+        const timelineRow = document.createElement('div');
+        timelineRow.className = 'timeline-row';
+
+        const seekSlider = document.createElement('input');
+        seekSlider.type = 'range';
+        seekSlider.className = 'seek-slider';
+        seekSlider.min = '0';
+        seekSlider.max = '1000';
+        seekSlider.value = '0';
+
+        const timeLabel = document.createElement('span');
+        timeLabel.className = 'time-readout';
+        timeLabel.textContent = '00:00/00:00';
+
+        seekSlider.addEventListener('mousedown', () => { deck.isSeeking = true; });
+        seekSlider.addEventListener('touchstart', () => { deck.isSeeking = true; }, { passive: true });
+        seekSlider.addEventListener('input', () => {
+          if (isFinite(prevVid.duration) && prevVid.duration > 0) {
+            const targetTime = (parseFloat(seekSlider.value) / 1000) * prevVid.duration;
+            timeLabel.textContent = formatSeconds(targetTime) + '/' + formatSeconds(prevVid.duration);
+            prevVid.currentTime = targetTime;
+            progVid.currentTime = targetTime;
+            fullVid.currentTime = targetTime;
+          }
+        });
+        const finishSeek = () => {
+          deck.isSeeking = false;
+          syncExternalHdmiWindow();
+        };
+        seekSlider.addEventListener('mouseup', finishSeek);
+        seekSlider.addEventListener('touchend', finishSeek);
+        seekSlider.addEventListener('change', finishSeek);
+
+        timelineRow.appendChild(seekSlider);
+        timelineRow.appendChild(timeLabel);
+
+        const transportBar = document.createElement('div');
+        transportBar.className = 'transport-bar';
+
+        const transportBtns = document.createElement('div');
+        transportBtns.className = 'transport-btns';
+
+        const playPauseBtn = document.createElement('button');
+        playPauseBtn.type = 'button';
+        playPauseBtn.className = 'ctrl-btn';
+        playPauseBtn.textContent = 'Pause [' + deck.keyToggle + ']';
+        playPauseBtn.addEventListener('click', () => togglePlayPauseDeck(deck.id));
+
+        const resetBtn = document.createElement('button');
+        resetBtn.type = 'button';
+        resetBtn.className = 'ctrl-btn';
+        resetBtn.textContent = '0:00';
+        resetBtn.addEventListener('click', () => restartDeck(deck.id));
+
+        transportBtns.appendChild(playPauseBtn);
+        transportBtns.appendChild(resetBtn);
+
+        const loopLabel = document.createElement('label');
+        loopLabel.className = 'chk-label';
+        const loopChk = document.createElement('input');
+        loopChk.type = 'checkbox';
+        loopChk.checked = deck.loop;
+        loopChk.addEventListener('change', (e) => {
+          deck.loop = e.target.checked;
+          prevVid.loop = deck.loop;
+          progVid.loop = deck.loop;
+          fullVid.loop = deck.loop;
+          syncExternalHdmiWindow();
+        });
+        loopLabel.appendChild(loopChk);
+        loopLabel.appendChild(document.createTextNode('Loop'));
+
+        transportBar.appendChild(transportBtns);
+        transportBar.appendChild(loopLabel);
+
+        const pushRow = document.createElement('div');
+        pushRow.className = 'strip-pushbuttons';
+
+        const freezeBtn = document.createElement('button');
+        freezeBtn.type = 'button';
+        freezeBtn.className = 'push-freeze';
+        freezeBtn.textContent = 'FREEZE [' + deck.keyFreeze + ']';
+        freezeBtn.addEventListener('click', () => toggleFreezeDeck(deck.id));
+
+        const takeBtn = document.createElement('button');
+        takeBtn.type = 'button';
+        takeBtn.className = 'push-take';
+        takeBtn.textContent = deck.id === liveDeckId ? 'ON AIR [' + deck.keySend + ']' : 'TAKE [' + deck.keySend + ']';
+        takeBtn.addEventListener('click', () => setLiveDeck(deck.id));
+
+        pushRow.appendChild(freezeBtn);
+        pushRow.appendChild(takeBtn);
+
+        strip.appendChild(stripHead);
+        strip.appendChild(fileRow);
+        strip.appendChild(timelineRow);
+        strip.appendChild(transportBar);
+        strip.appendChild(pushRow);
+        videoStripsGrid.appendChild(strip);
+
+        domRefs.preview[deck.id] = {
+          mvBox,
+          strip,
+          vid: prevVid,
+          img: prevImg,
+          tallyText,
+          freezeBtn,
+          takeBtn,
+          playPauseBtn,
+          seekSlider,
+          timeLabel
+        };
+      });
+    }
+
+    function buildAudioUI() {
+      audioChannels.innerHTML = '';
+
+      audioDecks.forEach(aDeck => {
+        const strip = document.createElement('div');
+        strip.className = 'a-strip' + (aDeck.id === liveAudioId ? ' is-live' : '');
+
+        const audioEl = new Audio();
+        audioEl.preload = 'auto';
+        audioEl.loop = aDeck.loop;
+        audioEl.volume = 1.0;
+
+        const lineTop = document.createElement('div');
+        lineTop.className = 'a-line-top';
+
+        const chTag = document.createElement('span');
+        chTag.className = 'a-ch-tag';
+        chTag.textContent = 'CH ' + aDeck.id;
+
+        const select = document.createElement('select');
+        select.id = 'audio-select-' + aDeck.id;
+        select.addEventListener('change', (e) => {
+          assignAudioToDeck(aDeck.id, parseInt(e.target.value, 10));
+        });
+
+        const fileInput = document.createElement('input');
+        fileInput.type = 'file';
+        fileInput.accept = 'audio/*';
+        fileInput.style.display = 'none';
+        fileInput.addEventListener('change', (e) => {
+          const file = e.target.files[0];
+          if (file) {
+            const id = registerMediaFile(file, selectedFolderPath === 'All Media' ? 'Local Files' : selectedFolderPath);
+            if (id >= 0) {
+              renderSidebar();
+              refreshAllDropdowns();
+              assignAudioToDeck(aDeck.id, id);
+            }
+          }
+        });
+
+        const browseBtn = document.createElement('button');
+        browseBtn.type = 'button';
+        browseBtn.className = 'ctrl-btn';
+        browseBtn.textContent = '...';
+        browseBtn.addEventListener('click', () => fileInput.click());
+
+        const onAirBtn = document.createElement('button');
+        onAirBtn.type = 'button';
+        onAirBtn.className = 'a-onair-btn';
+        onAirBtn.textContent = 'ON AIR [' + aDeck.keySend + ']';
+        onAirBtn.addEventListener('click', () => setLiveAudioDeck(aDeck.id));
+
+        lineTop.appendChild(chTag);
+        lineTop.appendChild(select);
+        lineTop.appendChild(browseBtn);
+        lineTop.appendChild(fileInput);
+        lineTop.appendChild(onAirBtn);
+
+        const lineBot = document.createElement('div');
+        lineBot.className = 'a-line-bot';
+
+        const playPauseBtn = document.createElement('button');
+        playPauseBtn.type = 'button';
+        playPauseBtn.className = 'ctrl-btn';
+        playPauseBtn.textContent = 'Play [' + aDeck.keyToggle + ']';
+        playPauseBtn.addEventListener('click', () => togglePlayPauseAudio(aDeck.id));
+
+        const resetBtn = document.createElement('button');
+        resetBtn.type = 'button';
+        resetBtn.className = 'ctrl-btn';
+        resetBtn.textContent = '0:00';
+        resetBtn.addEventListener('click', () => {
+          const isLive = !isAudioMuted && aDeck.id === liveAudioId;
+          connectElementToRouter(audioEl, isLive ? aDeck.volume : 0);
+          audioEl.currentTime = 0;
+          audioEl.play().catch(() => {});
+          updateLiveAudioState();
+        });
+
+        const seekSlider = document.createElement('input');
+        seekSlider.type = 'range';
+        seekSlider.className = 'seek-slider';
+        seekSlider.min = '0';
+        seekSlider.max = '1000';
+        seekSlider.value = '0';
+
+        const timeLabel = document.createElement('span');
+        timeLabel.className = 'time-readout';
+        timeLabel.textContent = '00:00/00:00';
+
+        seekSlider.addEventListener('mousedown', () => { aDeck.isSeeking = true; });
+        seekSlider.addEventListener('touchstart', () => { aDeck.isSeeking = true; }, { passive: true });
+        seekSlider.addEventListener('input', () => {
+          if (isFinite(audioEl.duration) && audioEl.duration > 0) {
+            const targetTime = (parseFloat(seekSlider.value) / 1000) * audioEl.duration;
+            timeLabel.textContent = formatSeconds(targetTime) + '/' + formatSeconds(audioEl.duration);
+            audioEl.currentTime = targetTime;
+          }
+        });
+        const finishAudioSeek = () => { aDeck.isSeeking = false; };
+        seekSlider.addEventListener('mouseup', finishAudioSeek);
+        seekSlider.addEventListener('touchend', finishAudioSeek);
+        seekSlider.addEventListener('change', finishAudioSeek);
+
+        const loopLabel = document.createElement('label');
+        loopLabel.className = 'chk-label';
+        const loopChk = document.createElement('input');
+        loopChk.type = 'checkbox';
+        loopChk.checked = aDeck.loop;
+        loopChk.addEventListener('change', (e) => {
+          aDeck.loop = e.target.checked;
+          audioEl.loop = aDeck.loop;
+        });
+        loopLabel.appendChild(loopChk);
+        loopLabel.appendChild(document.createTextNode('Loop'));
+
+        const fader = document.createElement('input');
+        fader.type = 'range';
+        fader.className = 'fader-range';
+        fader.min = '0';
+        fader.max = '1';
+        fader.step = '0.02';
+        fader.value = String(aDeck.volume);
+        fader.addEventListener('input', (e) => {
+          aDeck.volume = parseFloat(e.target.value);
+          updateLiveAudioState();
+        });
+
+        lineBot.appendChild(playPauseBtn);
+        lineBot.appendChild(resetBtn);
+        lineBot.appendChild(seekSlider);
+        lineBot.appendChild(timeLabel);
+        lineBot.appendChild(loopLabel);
+        lineBot.appendChild(fader);
+
+        strip.appendChild(lineTop);
+        strip.appendChild(lineBot);
+        audioChannels.appendChild(strip);
+
+        domRefs.audio[aDeck.id] = {
+          strip,
+          audioEl,
+          onAirBtn,
+          playPauseBtn,
+          seekSlider,
+          timeLabel
+        };
+      });
+    }
+
+    function refreshAllDropdowns() {
+      decks.forEach(deck => {
+        const select = document.getElementById('deck-select-' + deck.id);
+        if (!select) return;
+        const currentId = deck.mediaId;
+        select.innerHTML = '<option value="-1">-- Select Video / Image --</option>';
+
+        const visualItems = mediaRegistry.filter(m =>
+          m.category !== 'audio' &&
+          (selectedFolderPath === 'All Media' || m.folderPath === selectedFolderPath || m.folderPath.startsWith(selectedFolderPath + '/') || m.id === currentId)
+        );
+        visualItems.forEach(item => {
+          const opt = document.createElement('option');
+          opt.value = String(item.id);
+          opt.textContent = (item.category === 'image' ? '[IMG] ' : '[VID] ') + item.name;
+          if (item.id === currentId) opt.selected = true;
+          select.appendChild(opt);
+        });
+        select.value = String(currentId);
+      });
+
+      audioDecks.forEach(aDeck => {
+        const select = document.getElementById('audio-select-' + aDeck.id);
+        if (!select) return;
+        const currentId = aDeck.mediaId;
+        select.innerHTML = '<option value="-1">-- Select Music / Audio --</option>';
+
+        const audioItems = mediaRegistry.filter(m =>
+          m.category === 'audio' &&
+          (selectedFolderPath === 'All Media' || m.folderPath === selectedFolderPath || m.folderPath.startsWith(selectedFolderPath + '/') || m.id === currentId)
+        );
+        audioItems.forEach(item => {
+          const opt = document.createElement('option');
+          opt.value = String(item.id);
+          opt.textContent = item.name;
+          if (item.id === currentId) opt.selected = true;
+          select.appendChild(opt);
+        });
+        select.value = String(currentId);
+      });
+
+      const cueSel = document.getElementById('cue-media-select');
+      if (cueSel) {
+        cueSel.innerHTML = '<option value="-1">-- Choose Media --</option>';
+        mediaRegistry.forEach(item => {
+          const opt = document.createElement('option');
+          opt.value = String(item.id);
+          opt.textContent = '[' + item.folderPath + '] ' + item.name;
+          cueSel.appendChild(opt);
+        });
+      }
+    }
+
+    function assignVisualToDeck(deckId, mediaId) {
+      const deck = decks.find(d => d.id === deckId);
+      if (!deck) return;
+
+      deck.mediaId = mediaId;
+      deck.frozen = false;
+      deck.paused = false;
+
+      const prev = domRefs.preview[deckId];
+      const prog = domRefs.program[deckId];
+      const full = domRefs.full[deckId];
+
+      prev.vid.pause();
+      prog.vid.pause();
+      full.vid.pause();
+
+      prev.vid.classList.remove('visible');
+      prev.img.classList.remove('visible');
+      prev.seekSlider.value = '0';
+      prev.timeLabel.textContent = '00:00/00:00';
+
+      const media = mediaRegistry.find(m => m.id === mediaId);
+      if (!media) {
+        renderSidebar();
+        updateLiveVisualState();
+        syncExternalHdmiWindow(true);
+        return;
+      }
+
+      if (media.category === 'image') {
+        prev.img.src = media.url;
+        prog.img.src = media.url;
+        full.img.src = media.url;
+        prev.img.classList.add('visible');
+      } else {
+        prev.vid.src = media.url;
+        prog.vid.src = media.url;
+        full.vid.src = media.url;
+        prev.vid.classList.add('visible');
+
+        prev.vid.currentTime = 0;
+        prog.vid.currentTime = 0;
+        full.vid.currentTime = 0;
+
+        prev.vid.play().catch(() => {});
+        prog.vid.play().catch(() => {});
+        full.vid.play().catch(() => {});
+      }
+
+      refreshAllDropdowns();
+      updateLiveVisualState();
+      syncExternalHdmiWindow(true);
+    }
+
+    function assignAudioToDeck(audioId, mediaId) {
+      const aDeck = audioDecks.find(a => a.id === audioId);
+      const ref = domRefs.audio[audioId];
+      if (!aDeck || !ref) return;
+
+      aDeck.mediaId = mediaId;
+      ref.audioEl.pause();
+      ref.seekSlider.value = '0';
+      ref.timeLabel.textContent = '00:00/00:00';
+
+      const media = mediaRegistry.find(m => m.id === mediaId);
+      if (!media) {
+        refreshAllDropdowns();
+        updateLiveAudioState();
+        return;
+      }
+
+      ref.audioEl.src = media.url;
+      ref.audioEl.currentTime = 0;
+      refreshAllDropdowns();
+      updateLiveAudioState();
+    }
+
+    function updateTimelinesLoop() {
+      decks.forEach(deck => {
+        const prev = domRefs.preview[deck.id];
+        if (!prev) return;
+        const vid = prev.vid;
+        const isStopped = deck.paused || deck.frozen || vid.paused;
+        prev.playPauseBtn.textContent = (isStopped ? 'Play [' : 'Pause [') + deck.keyToggle + ']';
+        prev.playPauseBtn.classList.toggle('paused-state', isStopped && deck.mediaId >= 0);
+
+        if (!deck.isSeeking && isFinite(vid.duration) && vid.duration > 0) {
+          const pct = Math.round((vid.currentTime / vid.duration) * 1000);
+          prev.seekSlider.value = String(pct);
+          prev.timeLabel.textContent = formatSeconds(vid.currentTime) + '/' + formatSeconds(vid.duration);
+        }
+      });
+
+      audioDecks.forEach(aDeck => {
+        const ref = domRefs.audio[aDeck.id];
+        if (!ref) return;
+        const aud = ref.audioEl;
+        const isStopped = aud.paused;
+        ref.playPauseBtn.textContent = (isStopped ? 'Play [' : 'Pause [') + aDeck.keyToggle + ']';
+        ref.playPauseBtn.classList.toggle('paused-state', isStopped && aDeck.mediaId >= 0);
+
+        if (!aDeck.isSeeking && isFinite(aud.duration) && aud.duration > 0) {
+          const pct = Math.round((aud.currentTime / aud.duration) * 1000);
+          ref.seekSlider.value = String(pct);
+          ref.timeLabel.textContent = formatSeconds(aud.currentTime) + '/' + formatSeconds(aud.duration);
+        }
+      });
+
+      requestAnimationFrame(updateTimelinesLoop);
+    }
+
+    function togglePlayPauseDeck(deckId) {
+      const deck = decks.find(d => d.id === deckId);
+      if (!deck || deck.mediaId < 0) return;
+      const media = mediaRegistry.find(m => m.id === deck.mediaId);
+      if (!media || media.category === 'image') return;
+
+      const isCurrentlyStopped = deck.paused || deck.frozen || domRefs.preview[deckId].vid.paused;
+      if (isCurrentlyStopped) {
+        deck.frozen = false;
+        deck.paused = false;
+        const t = domRefs.preview[deckId].vid.currentTime;
+        domRefs.program[deckId].vid.currentTime = t;
+        domRefs.full[deckId].vid.currentTime = t;
+        domRefs.preview[deckId].vid.play().catch(() => {});
+        domRefs.program[deckId].vid.play().catch(() => {});
+        domRefs.full[deckId].vid.play().catch(() => {});
+      } else {
+        deck.paused = true;
+        domRefs.preview[deckId].vid.pause();
+        domRefs.program[deckId].vid.pause();
+        domRefs.full[deckId].vid.pause();
+      }
+      updateLiveVisualState();
+      syncExternalHdmiWindow();
+    }
+
+    function restartDeck(deckId) {
+      const deck = decks.find(d => d.id === deckId);
+      if (!deck || deck.mediaId < 0) return;
+      const media = mediaRegistry.find(m => m.id === deck.mediaId);
+      if (!media || media.category === 'image') return;
+
+      deck.frozen = false;
+      deck.paused = false;
+      domRefs.preview[deckId].vid.currentTime = 0;
+      domRefs.program[deckId].vid.currentTime = 0;
+      domRefs.full[deckId].vid.currentTime = 0;
+      domRefs.preview[deckId].vid.play().catch(() => {});
+      domRefs.program[deckId].vid.play().catch(() => {});
+      domRefs.full[deckId].vid.play().catch(() => {});
+      updateLiveVisualState();
+      syncExternalHdmiWindow(true);
+    }
+
+    function toggleFreezeDeck(deckId) {
+      const deck = decks.find(d => d.id === deckId);
+      if (!deck || deck.mediaId < 0) return;
+      const media = mediaRegistry.find(m => m.id === deck.mediaId);
+      if (!media) return;
+
+      deck.frozen = !deck.frozen;
+      if (media.category !== 'image') {
+        if (deck.frozen) {
+          domRefs.preview[deckId].vid.pause();
+          domRefs.program[deckId].vid.pause();
+          domRefs.full[deckId].vid.pause();
+        } else if (!deck.paused) {
+          const t = domRefs.preview[deckId].vid.currentTime;
+          domRefs.program[deckId].vid.currentTime = t;
+          domRefs.full[deckId].vid.currentTime = t;
+          domRefs.preview[deckId].vid.play().catch(() => {});
+          domRefs.program[deckId].vid.play().catch(() => {});
+          domRefs.full[deckId].vid.play().catch(() => {});
+        }
+      }
+      updateLiveVisualState();
+      syncExternalHdmiWindow();
+    }
+
+    function setLiveDeck(deckId) {
+      liveDeckId = deckId;
+      isBlackout = false;
+      updateLiveVisualState();
+      syncExternalHdmiWindow();
+    }
+
+    function togglePlayPauseAudio(audioId) {
+      const aDeck = audioDecks.find(a => a.id === audioId);
+      const ref = domRefs.audio[audioId];
+      if (!aDeck || !ref || !ref.audioEl.src) return;
+
+      const isLive = !isAudioMuted && aDeck.id === liveAudioId;
+      connectElementToRouter(ref.audioEl, isLive ? aDeck.volume : 0);
+
+      if (ref.audioEl.paused) {
+        ref.audioEl.play().catch(() => {});
+      } else {
+        ref.audioEl.pause();
+      }
+      updateLiveAudioState();
+    }
+
+    function setLiveAudioDeck(audioId) {
+      liveAudioId = audioId;
+      isAudioMuted = false;
+      const ref = domRefs.audio[audioId];
+      const aDeck = audioDecks.find(a => a.id === audioId);
+      if (ref && ref.audioEl.src) {
+        connectElementToRouter(ref.audioEl, aDeck ? aDeck.volume : 1);
+        if (ref.audioEl.paused) {
+          ref.audioEl.play().catch(() => {});
+        }
+      }
+      updateLiveAudioState();
+    }
+
+    function updateLiveVisualState() {
+      const isFullHere = fullStageOverlay.classList.contains('active');
+
+      decks.forEach(deck => {
+        const prev = domRefs.preview[deck.id];
+        const prog = domRefs.program[deck.id];
+        const full = domRefs.full[deck.id];
+
+        const isThisLive = !isBlackout && deck.id === liveDeckId;
+        prev.mvBox.classList.toggle('is-live', isThisLive);
+        prev.mvBox.classList.toggle('is-frozen', deck.frozen || deck.paused);
+        prev.strip.classList.toggle('is-live', isThisLive);
+
+        if (isBlackout) {
+          prev.tallyText.textContent = 'BLACKOUT';
+        } else if (isThisLive) {
+          prev.tallyText.textContent = 'ON AIR • HDMI';
+        } else {
+          prev.tallyText.textContent = 'STANDBY';
+        }
+
+        prev.takeBtn.textContent = isThisLive
+          ? 'ON AIR [' + deck.keySend + ']'
+          : 'TAKE [' + deck.keySend + ']';
+
+        prev.freezeBtn.classList.toggle('active', deck.frozen);
+        prev.freezeBtn.textContent = deck.frozen
+          ? 'UNFREEZE [' + deck.keyFreeze + ']'
+          : 'FREEZE [' + deck.keyFreeze + ']';
+
+        const media = deck.mediaId >= 0 ? mediaRegistry.find(m => m.id === deck.mediaId) : null;
+        const showVid = isThisLive && media && media.category === 'video';
+        const showImg = isThisLive && media && media.category === 'image';
+
+        prog.vid.classList.toggle('active', Boolean(showVid));
+        prog.img.classList.toggle('active', Boolean(showImg));
+        full.vid.classList.toggle('active', Boolean(showVid));
+        full.img.classList.toggle('active', Boolean(showImg));
+
+        prog.vid.muted = !isThisLive || isFullHere || Boolean(hdmiWindow && !hdmiWindow.closed);
+        full.vid.muted = !isThisLive || !isFullHere;
+      });
+
+      const activeDeck = decks.find(d => d.id === liveDeckId);
+      const isLiveFrozen = Boolean(!isBlackout && activeDeck && (activeDeck.frozen || activeDeck.paused));
+
+      programScreen.classList.toggle('is-frozen', isLiveFrozen);
+      freezeLiveBtn.style.background = isLiveFrozen ? '#06b6d4' : '';
+      freezeLiveBtn.style.color = isLiveFrozen ? '#042f2e' : '';
+      blackoutBtn.classList.toggle('hdr-btn-red', isBlackout);
+
+      if (isBlackout) {
+        liveStatusText.textContent = 'PROGRAM OUT • BLACKOUT';
+      } else {
+        liveStatusText.textContent = 'PROGRAM OUT • SCREEN ' + liveDeckId + (isLiveFrozen ? ' (PAUSED)' : '');
+      }
+
+      renderSidebar();
+    }
+
+    function updateLiveAudioState() {
+      audioDecks.forEach(aDeck => {
+        const ref = domRefs.audio[aDeck.id];
+        if (!ref) return;
+        const isLive = !isAudioMuted && aDeck.id === liveAudioId;
+        ref.strip.classList.toggle('is-live', isLive);
+
+        if (ref.audioEl._gainNode) {
+          ref.audioEl.muted = false;
+          ref.audioEl.volume = 1.0;
+          ref.audioEl._gainNode.gain.value = isLive ? aDeck.volume : 0;
+        } else {
+          ref.audioEl.muted = !isLive;
+          ref.audioEl.volume = aDeck.volume;
+        }
+
+        ref.onAirBtn.textContent = isLive ? 'ON AIR [' + aDeck.keySend + ']' : 'TAKE [' + aDeck.keySend + ']';
+      });
+
+      updateBusStates();
+
+      muteAudioBtn.classList.toggle('hdr-btn-red', isAudioMuted);
+      if (isAudioMuted) {
+        liveAudioStatus.textContent = 'Audio Mixer • MASTER MUTED';
+        liveAudioStatus.style.color = '#ef4444';
+      } else {
+        liveAudioStatus.textContent = 'Audio Mixer • CH ' + liveAudioId + ' On Air';
+        liveAudioStatus.style.color = '#10b981';
+      }
+
+      renderSidebar();
+    }
+
+    // Screen Size & Aspect Ratio Controls
+    function applyAspectRatioAndFit() {
+      programScreen.style.aspectRatio = activeAspectRatio;
+      document.getElementById('display-tab-btn').textContent = 'Screen Size (' + activeAspectLabel + ')';
+      document.getElementById('mv-ratio-badge').textContent = activeAspectLabel + ' Monitors';
+      document.getElementById('current-ratio-status').textContent = 'Active: ' + activeAspectLabel;
+
+      decks.forEach(deck => {
+        domRefs.preview[deck.id].vid.style.objectFit = activeObjectFit;
+        domRefs.preview[deck.id].img.style.objectFit = activeObjectFit;
+        domRefs.program[deck.id].vid.style.objectFit = activeObjectFit;
+        domRefs.program[deck.id].img.style.objectFit = activeObjectFit;
+        domRefs.full[deck.id].vid.style.objectFit = activeObjectFit;
+        domRefs.full[deck.id].img.style.objectFit = activeObjectFit;
+      });
+
+      if (hdmiWindow && !hdmiWindow.closed) {
+        const doc = hdmiWindow.document;
+        const stage = doc.getElementById('ext-stage-box');
+        if (stage) {
+          stage.style.aspectRatio = activeAspectRatio;
+        }
+        [1, 2, 3].forEach(id => {
+          const v = doc.getElementById('ext-vid-' + id);
+          const im = doc.getElementById('ext-img-' + id);
+          if (v) v.style.objectFit = activeObjectFit;
+          if (im) im.style.objectFit = activeObjectFit;
+        });
+      }
+    }
+
+    document.querySelectorAll('.ratio-card').forEach(card => {
+      card.addEventListener('click', () => {
+        document.querySelectorAll('.ratio-card').forEach(c => c.classList.remove('active'));
+        card.classList.add('active');
+        activeAspectRatio = card.dataset.ratio;
+        activeAspectLabel = card.dataset.label;
+        applyAspectRatioAndFit();
+      });
+    });
+
+    const fitContainBtn = document.getElementById('fit-contain-btn');
+    const fitCoverBtn = document.getElementById('fit-cover-btn');
+
+    fitContainBtn.addEventListener('click', () => {
+      activeObjectFit = 'contain';
+      fitContainBtn.classList.add('hdr-btn-blue');
+      fitCoverBtn.classList.remove('hdr-btn-blue');
+      applyAspectRatioAndFit();
+    });
+
+    fitCoverBtn.addEventListener('click', () => {
+      activeObjectFit = 'cover';
+      fitCoverBtn.classList.add('hdr-btn-blue');
+      fitContainBtn.classList.remove('hdr-btn-blue');
+      applyAspectRatioAndFit();
+    });
+
+    // Live Graphics (Strict Safety Lock when empty + Custom Preset Manager)
+    function syncGraphicsOverlays() {
+      const ltName = document.getElementById('lt-name-input').value.trim();
+      const ltRole = document.getElementById('lt-role-input').value.trim();
+      const tickerText = document.getElementById('ticker-text-input').value.trim();
+
+      if (!ltName && !ltRole) {
+        isLowerThirdOn = false;
+      }
+      if (!tickerText) {
+        isTickerOn = false;
+      }
+
+      document.getElementById('pgm-lt-name').textContent = ltName;
+      document.getElementById('pgm-lt-role').textContent = ltRole;
+      document.getElementById('pgm-lt-role').style.display = ltRole ? 'block' : 'none';
+      document.getElementById('pgm-lt-box').classList.toggle('visible', isLowerThirdOn);
+
+      document.getElementById('pgm-ticker-text').textContent = tickerText;
+      document.getElementById('pgm-ticker-box').classList.toggle('visible', isTickerOn);
+
+      const qLtBtn = document.getElementById('quick-lt-btn');
+      const tLtBtn = document.getElementById('tab-lt-toggle');
+      qLtBtn.textContent = isLowerThirdOn ? 'Lower Third: ON' : 'Lower Third: OFF';
+      tLtBtn.textContent = isLowerThirdOn ? 'Lower Third: ON' : 'Lower Third: OFF';
+      qLtBtn.classList.toggle('active-toggle', isLowerThirdOn);
+      tLtBtn.classList.toggle('active-toggle', isLowerThirdOn);
+
+      const qTkBtn = document.getElementById('quick-ticker-btn');
+      const tTkBtn = document.getElementById('tab-ticker-toggle');
+      qTkBtn.textContent = isTickerOn ? 'News Ticker: ON' : 'News Ticker: OFF';
+      tTkBtn.textContent = isTickerOn ? 'News Ticker: ON' : 'News Ticker: OFF';
+      qTkBtn.classList.toggle('active-toggle', isTickerOn);
+      tTkBtn.classList.toggle('active-toggle', isTickerOn);
+
+      if (hdmiWindow && !hdmiWindow.closed) {
+        const doc = hdmiWindow.document;
+        const extLt = doc.getElementById('ext-lt-box');
+        const extTk = doc.getElementById('ext-ticker-box');
+        if (extLt) {
+          doc.getElementById('ext-lt-name').textContent = ltName;
+          const extRoleEl = doc.getElementById('ext-lt-role');
+          extRoleEl.textContent = ltRole;
+          extRoleEl.style.display = ltRole ? 'block' : 'none';
+          extLt.style.display = isLowerThirdOn ? 'flex' : 'none';
+        }
+        if (extTk) {
+          doc.getElementById('ext-ticker-text').textContent = tickerText;
+          extTk.style.display = isTickerOn ? 'flex' : 'none';
+        }
+      }
+
+      renderGraphicsPresets();
+    }
+
+    function toggleLowerThird() {
+      const ltName = document.getElementById('lt-name-input').value.trim();
+      const ltRole = document.getElementById('lt-role-input').value.trim();
+      if (!isLowerThirdOn && !ltName && !ltRole) {
+        document.querySelector('[data-tab="tab-graphics"]').click();
+        document.getElementById('lt-name-input').focus();
+        return;
+      }
+      isLowerThirdOn = !isLowerThirdOn;
+      syncGraphicsOverlays();
+    }
+
+    function toggleTicker() {
+      const tickerText = document.getElementById('ticker-text-input').value.trim();
+      if (!isTickerOn && !tickerText) {
+        document.querySelector('[data-tab="tab-graphics"]').click();
+        document.getElementById('ticker-text-input').focus();
+        return;
+      }
+      isTickerOn = !isTickerOn;
+      syncGraphicsOverlays();
+    }
+
+    function renderGraphicsPresets() {
+      const ltBox = document.getElementById('lt-presets-list');
+      const tkBox = document.getElementById('ticker-presets-list');
+      const currentName = document.getElementById('lt-name-input').value.trim();
+      const currentRole = document.getElementById('lt-role-input').value.trim();
+      const currentTk = document.getElementById('ticker-text-input').value.trim();
+
+      ltBox.innerHTML = '';
+      ltPresets.forEach((p, idx) => {
+        const isActiveLive = isLowerThirdOn && p.name === currentName && p.role === currentRole;
+        const row = document.createElement('div');
+        row.className = 'preset-row' + (isActiveLive ? ' is-live-preset' : '');
+
+        const info = document.createElement('div');
+        info.className = 'preset-info';
+        info.innerHTML =
+          '<span class="preset-title">' + p.name + '</span>' +
+          (p.role ? '<span class="preset-sub">' + p.role + '</span>' : '');
+
+        const btns = document.createElement('div');
+        btns.style.display = 'flex';
+        btns.style.gap = '6px';
+
+        const fireBtn = document.createElement('button');
+        fireBtn.className = isActiveLive ? 'hdr-btn hdr-btn-red' : 'hdr-btn hdr-btn-blue';
+        fireBtn.textContent = isActiveLive ? 'ON AIR (OFF)' : 'GO LIVE';
+        fireBtn.addEventListener('click', () => {
+          if (isActiveLive) {
+            isLowerThirdOn = false;
+          } else {
+            document.getElementById('lt-name-input').value = p.name;
+            document.getElementById('lt-role-input').value = p.role;
+            isLowerThirdOn = true;
+          }
+          syncGraphicsOverlays();
+        });
+
+        const delBtn = document.createElement('button');
+        delBtn.className = 'ctrl-btn';
+        delBtn.textContent = 'Delete';
+        delBtn.addEventListener('click', () => {
+          ltPresets.splice(idx, 1);
+          savePresetsToStorage();
+          renderGraphicsPresets();
+        });
+
+        btns.appendChild(fireBtn);
+        btns.appendChild(delBtn);
+        row.appendChild(info);
+        row.appendChild(btns);
+        ltBox.appendChild(row);
+      });
+
+      tkBox.innerHTML = '';
+      tickerPresets.forEach((text, idx) => {
+        const isActiveLive = isTickerOn && text === currentTk;
+        const row = document.createElement('div');
+        row.className = 'preset-row' + (isActiveLive ? ' is-live-preset' : '');
+
+        const info = document.createElement('div');
+        info.className = 'preset-info';
+        info.innerHTML = '<span class="preset-title">' + text + '</span>';
+
+        const btns = document.createElement('div');
+        btns.style.display = 'flex';
+        btns.style.gap = '6px';
+
+        const fireBtn = document.createElement('button');
+        fireBtn.className = isActiveLive ? 'hdr-btn hdr-btn-red' : 'hdr-btn hdr-btn-blue';
+        fireBtn.textContent = isActiveLive ? 'ON AIR (OFF)' : 'GO LIVE';
+        fireBtn.addEventListener('click', () => {
+          if (isActiveLive) {
+            isTickerOn = false;
+          } else {
+            document.getElementById('ticker-text-input').value = text;
+            isTickerOn = true;
+          }
+          syncGraphicsOverlays();
+        });
+
+        const delBtn = document.createElement('button');
+        delBtn.className = 'ctrl-btn';
+        delBtn.textContent = 'Delete';
+        delBtn.addEventListener('click', () => {
+          tickerPresets.splice(idx, 1);
+          savePresetsToStorage();
+          renderGraphicsPresets();
+        });
+
+        btns.appendChild(fireBtn);
+        btns.appendChild(delBtn);
+        row.appendChild(info);
+        row.appendChild(btns);
+        tkBox.appendChild(row);
+      });
+    }
+
+    document.getElementById('save-lt-preset-btn').addEventListener('click', () => {
+      const name = document.getElementById('lt-name-input').value.trim();
+      const role = document.getElementById('lt-role-input').value.trim();
+      if (!name && !role) return;
+      ltPresets.push({ name: name || role, role: name ? role : '' });
+      savePresetsToStorage();
+      renderGraphicsPresets();
+    });
+
+    document.getElementById('save-ticker-preset-btn').addEventListener('click', () => {
+      const text = document.getElementById('ticker-text-input').value.trim();
+      if (!text) return;
+      tickerPresets.push(text);
+      savePresetsToStorage();
+      renderGraphicsPresets();
+    });
+
+    document.getElementById('clear-lt-btn').addEventListener('click', () => {
+      document.getElementById('lt-name-input').value = '';
+      document.getElementById('lt-role-input').value = '';
+      isLowerThirdOn = false;
+      syncGraphicsOverlays();
+    });
+
+    document.getElementById('clear-ticker-btn').addEventListener('click', () => {
+      document.getElementById('ticker-text-input').value = '';
+      isTickerOn = false;
+      syncGraphicsOverlays();
+    });
+
+    document.getElementById('quick-lt-btn').addEventListener('click', toggleLowerThird);
+    document.getElementById('tab-lt-toggle').addEventListener('click', toggleLowerThird);
+    document.getElementById('quick-ticker-btn').addEventListener('click', toggleTicker);
+    document.getElementById('tab-ticker-toggle').addEventListener('click', toggleTicker);
+    document.getElementById('lt-name-input').addEventListener('input', syncGraphicsOverlays);
+    document.getElementById('lt-role-input').addEventListener('input', syncGraphicsOverlays);
+    document.getElementById('ticker-text-input').addEventListener('input', syncGraphicsOverlays);
+
+    // Show Cue List Logic
+    function renderCueTable() {
+      const tbody = document.getElementById('cue-table-body');
+      tbody.innerHTML = '';
+      showCues.forEach((cue, idx) => {
+        const media = mediaRegistry.find(m => m.id === cue.mediaId);
+        const tr = document.createElement('tr');
+        tr.innerHTML =
+          '<td>' + (idx + 1) + '</td>' +
+          '<td><strong>' + cue.title + '</strong></td>' +
+          '<td>' + (media ? media.name : 'Unknown') + '</td>' +
+          '<td><span class="key-cap">' + cue.target + '</span></td>' +
+          '<td></td>';
+
+        const fireBtn = document.createElement('button');
+        fireBtn.className = 'hdr-btn hdr-btn-red';
+        fireBtn.textContent = 'FIRE LIVE';
+        fireBtn.addEventListener('click', () => {
+          if (cue.target.startsWith('V')) {
+            const scrId = parseInt(cue.target.slice(1), 10);
+            assignVisualToDeck(scrId, cue.mediaId);
+            setLiveDeck(scrId);
+          } else if (cue.target.startsWith('A')) {
+            const chId = parseInt(cue.target.slice(1), 10);
+            assignAudioToDeck(chId, cue.mediaId);
+            setLiveAudioDeck(chId);
+          }
+          document.querySelector('[data-tab="tab-console"]').click();
+        });
+
+        tr.lastChild.appendChild(fireBtn);
+        tbody.appendChild(tr);
+      });
+    }
+
+    document.getElementById('add-cue-btn').addEventListener('click', () => {
+      const titleInput = document.getElementById('cue-title-input');
+      const mediaId = parseInt(document.getElementById('cue-media-select').value, 10);
+      const target = document.getElementById('cue-target-select').value;
+      if (mediaId < 0) return;
+
+      const media = mediaRegistry.find(m => m.id === mediaId);
+      const title = titleInput.value.trim() || (media ? media.name : 'Program Cue');
+      showCues.push({ title, mediaId, target });
+      titleInput.value = '';
+      renderCueTable();
+    });
+
+    document.getElementById('clear-cues-btn').addEventListener('click', () => {
+      showCues.length = 0;
+      renderCueTable();
+    });
+
+    // External HDMI Window
+    function openExternalHdmiWindow() {
+      if (hdmiWindow && !hdmiWindow.closed) {
+        hdmiWindow.focus();
+        return;
+      }
+
+      hdmiWindow = window.open('', 'StageCast_HDMI_Output', 'width=1280,height=720');
+      if (!hdmiWindow) {
+        alert('Please allow pop-ups in your browser to open the HDMI Output window.');
+        return;
+      }
+
+      const doc = hdmiWindow.document;
+      doc.open();
+      doc.write(`<!DOCTYPE html>
+<html>
+<head>
+<title>StageCast Pro • Clean HDMI Output</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body, html {
+    width: 100%; height: 100%; background: #000000; overflow: hidden; cursor: none;
+    font-family: sans-serif; display: flex; align-items: center; justify-content: center;
+  }
+  #ext-stage-box {
+    position: relative; width: 100%; height: 100%; max-width: 100%; max-height: 100%;
+    aspect-ratio: ${activeAspectRatio}; background: #000000; overflow: hidden;
+  }
+  video, img {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    object-fit: ${activeObjectFit}; background: #000000; opacity: 0; pointer-events: none;
+  }
+  video.active, img.active { opacity: 1; z-index: 10; }
+  #ext-lt-box {
+    position: absolute; left: 5%; bottom: 10%; z-index: 30;
+    background: linear-gradient(90deg, rgba(15, 23, 42, 0.96), rgba(30, 58, 138, 0.94));
+    border-left: 8px solid #38bdf8; padding: 14px 28px; border-radius: 0 8px 8px 0;
+    display: none; flex-direction: column; box-shadow: 0 10px 30px rgba(0,0,0,0.7);
+  }
+  #ext-lt-name { font-size: 32px; font-weight: 800; color: #ffffff; }
+  #ext-lt-role { font-size: 20px; font-weight: 600; color: #93c5fd; margin-top: 4px; }
+  #ext-ticker-box {
+    position: absolute; left: 0; right: 0; bottom: 0; height: 48px; z-index: 35;
+    background: #b91c1c; color: #ffffff; font-size: 22px; font-weight: 700;
+    display: none; align-items: center; overflow: hidden; border-top: 2px solid #fca5a5;
+  }
+  .t-badge { background: #0f172a; padding: 0 20px; height: 100%; display: flex; align-items: center; font-weight: 800; z-index: 2; }
+  #ext-ticker-text { white-space: nowrap; padding-left: 100%; animation: sc 20s linear infinite; }
+  @keyframes sc { 0% { transform: translateX(0); } 100% { transform: translateX(-100%); } }
+</style>
+</head>
+<body>
+  <div id="ext-stage-box">
+    <video id="ext-vid-1" playsinline></video>
+    <img id="ext-img-1" alt="">
+    <video id="ext-vid-2" playsinline></video>
+    <img id="ext-img-2" alt="">
+    <video id="ext-vid-3" playsinline></video>
+    <img id="ext-img-3" alt="">
+    <div id="ext-lt-box">
+      <span id="ext-lt-name"></span>
+      <span id="ext-lt-role"></span>
+    </div>
+    <div id="ext-ticker-box">
+      <span class="t-badge">LIVE</span>
+      <div id="ext-ticker-text"></div>
+    </div>
+  </div>
+  <script>
+    document.addEventListener('dblclick', () => {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(() => {});
+      } else {
+        document.exitFullscreen().catch(() => {});
+      }
+    });
+  <\/script>
+</body>
+</html>`);
+      doc.close();
+
+      hdmiWinStatus.textContent = 'HDMI: Open (Dbl-Click Fullscreen)';
+      hdmiWinStatus.style.color = '#10b981';
+
+      hdmiWindow.addEventListener('beforeunload', () => {
+        hdmiWinStatus.textContent = 'HDMI: Closed';
+        hdmiWinStatus.style.color = '#64748b';
+        hdmiWindow = null;
+        updateLiveVisualState();
+      });
+
+      setTimeout(() => {
+        syncExternalHdmiWindow(true);
+        syncGraphicsOverlays();
+        applyAspectRatioAndFit();
+        updateLiveVisualState();
+      }, 150);
+    }
+
+    function syncExternalHdmiWindow(forceMediaReload) {
+      if (!hdmiWindow || hdmiWindow.closed) return;
+      const doc = hdmiWindow.document;
+
+      decks.forEach(deck => {
+        const extVid = doc.getElementById('ext-vid-' + deck.id);
+        const extImg = doc.getElementById('ext-img-' + deck.id);
+        if (!extVid || !extImg) return;
+
+        const media = deck.mediaId >= 0 ? mediaRegistry.find(m => m.id === deck.mediaId) : null;
+        const isThisLive = !isBlackout && deck.id === liveDeckId;
+
+        if (!media) {
+          extVid.classList.remove('active');
+          extImg.classList.remove('active');
+          extVid.pause();
+          return;
+        }
+
+        if (forceMediaReload) {
+          const extUrl = hdmiWindow.URL.createObjectURL(media.file);
+          if (media.category === 'image') {
+            extImg.src = extUrl;
+          } else {
+            extVid.src = extUrl;
+            extVid.load();
+          }
+        }
+
+        if (media.category === 'image') {
+          extVid.classList.remove('active');
+          extVid.pause();
+          extImg.classList.toggle('active', isThisLive);
+        } else {
+          extImg.classList.remove('active');
+          extVid.classList.toggle('active', isThisLive);
+          extVid.loop = deck.loop;
+          extVid.muted = !isThisLive;
+
+          const masterTime = domRefs.preview[deck.id].vid.currentTime;
+          if (Math.abs(extVid.currentTime - masterTime) > 0.15) {
+            extVid.currentTime = masterTime;
+          }
+
+          if (deck.frozen || deck.paused) {
+            extVid.pause();
+          } else if (extVid.paused) {
+            extVid.play().catch(() => {});
+          }
+        }
+      });
+    }
+
+    function handleIncomingFiles(fileList) {
+      const files = Array.from(fileList);
+      let visSlot = 0;
+      let audSlot = 0;
+
+      files.forEach(file => {
+        if (file.name.startsWith('.')) return;
+        const id = registerMediaFile(file);
+        if (id < 0) return;
+
+        const item = mediaRegistry.find(m => m.id === id);
+        if (!item) return;
+
+        if (item.category === 'audio') {
+          if (audSlot < 3 && audioDecks[audSlot].mediaId === -1) {
+            audioDecks[audSlot].mediaId = id;
+          }
+          audSlot++;
+        } else {
+          if (visSlot < 3 && decks[visSlot].mediaId === -1) {
+            decks[visSlot].mediaId = id;
+          }
+          visSlot++;
+        }
+      });
+
+      renderSidebar();
+      refreshAllDropdowns();
+
+      decks.forEach(d => {
+        if (d.mediaId >= 0) assignVisualToDeck(d.id, d.mediaId);
+      });
+      audioDecks.forEach(a => {
+        if (a.mediaId >= 0) assignAudioToDeck(a.id, a.mediaId);
+      });
+    }
+
+    document.getElementById('media-loader').addEventListener('change', (e) => handleIncomingFiles(e.target.files));
+    document.getElementById('folder-loader').addEventListener('change', (e) => handleIncomingFiles(e.target.files));
+
+    busOutputs.forEach(bus => {
+      const chk = document.getElementById('sink-enable-' + bus.id);
+      const sel = document.getElementById('sink-select-' + bus.id);
+
+      chk.addEventListener('change', () => {
+        ensureAudioRouter();
+        updateBusStates();
+      });
+
+      sel.addEventListener('change', async () => {
+        ensureAudioRouter();
+        bus.sinkId = sel.value;
+        await applySinkToElement(bus.player, bus.sinkId);
+        updateBusStates();
+      });
+    });
+
+    async function enumerateAudioOutputs(requestLabels) {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) return;
+
+      if (requestLabels && navigator.mediaDevices.getUserMedia) {
+        try {
+          const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          stream.getTracks().forEach(t => t.stop());
+        } catch (e) {}
+      }
+
+      const devices = await navigator.mediaDevices.enumerateDevices();
+      const outputs = devices.filter(d => d.kind === 'audiooutput');
+
+      busOutputs.forEach(bus => {
+        const sel = document.getElementById('sink-select-' + bus.id);
+        if (!sel) return;
+        const prev = sel.value;
+        sel.innerHTML = '';
+
+        outputs.forEach((dev, index) => {
+          const opt = document.createElement('option');
+          opt.value = dev.deviceId;
+          let label = dev.label || ('Output ' + (index + 1));
+          if (dev.deviceId === 'default') {
+            label = 'Default (' + (dev.label || 'System') + ')';
+          }
+          opt.textContent = label;
+          sel.appendChild(opt);
+        });
+
+        if (outputs.some(d => d.deviceId === prev)) {
+          sel.value = prev;
+        }
+        bus.sinkId = sel.value;
+        applySinkToElement(bus.player, bus.sinkId);
+      });
+    }
+
+    document.getElementById('scan-audio-btn').addEventListener('click', () => {
+      ensureAudioRouter();
+      enumerateAudioOutputs(true);
+    });
+
+    muteAudioBtn.addEventListener('click', () => {
+      isAudioMuted = !isAudioMuted;
+      updateLiveAudioState();
+    });
+
+    document.getElementById('open-hdmi-btn').addEventListener('click', openExternalHdmiWindow);
+
+    document.getElementById('fullscreen-here-btn').addEventListener('click', () => {
+      fullStageOverlay.classList.add('active');
+      updateLiveVisualState();
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(() => {});
+      }
+    });
+
+    freezeLiveBtn.addEventListener('click', () => {
+      if (!isBlackout) toggleFreezeDeck(liveDeckId);
+    });
+
+    blackoutBtn.addEventListener('click', () => {
+      isBlackout = !isBlackout;
+      updateLiveVisualState();
+      syncExternalHdmiWindow();
+    });
+
+    window.addEventListener('keydown', (e) => {
+      const tag = document.activeElement ? document.activeElement.tagName : '';
+      if (tag === 'INPUT' && document.activeElement.type === 'text') return;
+      if (tag === 'SELECT') document.activeElement.blur();
+
+      const key = e.key.toUpperCase();
+
+      if (key === 'ESCAPE') {
+        if (fullStageOverlay.classList.contains('active')) {
+          fullStageOverlay.classList.remove('active');
+          updateLiveVisualState();
+        }
+        if (document.fullscreenElement) {
+          document.exitFullscreen().catch(() => {});
+        }
+        return;
+      }
+
+      if (e.code === 'Space') {
+        e.preventDefault();
+        isAudioMuted = !isAudioMuted;
+        updateLiveAudioState();
+        return;
+      }
+
+      if (key === '1') { e.preventDefault(); setLiveDeck(1); }
+      else if (key === '2') { e.preventDefault(); setLiveDeck(2); }
+      else if (key === '3') { e.preventDefault(); setLiveDeck(3); }
+      else if (key === '4') { e.preventDefault(); setLiveAudioDeck(1); }
+      else if (key === '5') { e.preventDefault(); setLiveAudioDeck(2); }
+      else if (key === '6') { e.preventDefault(); setLiveAudioDeck(3); }
+      else if (key === 'A') { e.preventDefault(); togglePlayPauseDeck(1); }
+      else if (key === 'S') { e.preventDefault(); togglePlayPauseDeck(2); }
+      else if (key === 'D') { e.preventDefault(); togglePlayPauseDeck(3); }
+      else if (key === 'Z') { e.preventDefault(); togglePlayPauseAudio(1); }
+      else if (key === 'X') { e.preventDefault(); togglePlayPauseAudio(2); }
+      else if (key === 'C') { e.preventDefault(); togglePlayPauseAudio(3); }
+      else if (key === 'Q') { e.preventDefault(); toggleFreezeDeck(1); }
+      else if (key === 'W') { e.preventDefault(); toggleFreezeDeck(2); }
+      else if (key === 'E') { e.preventDefault(); toggleFreezeDeck(3); }
+      else if (key === 'F') { e.preventDefault(); if (!isBlackout) toggleFreezeDeck(liveDeckId); }
+      else if (key === 'B') {
+        e.preventDefault();
+        isBlackout = !isBlackout;
+        updateLiveVisualState();
+        syncExternalHdmiWindow();
+      }
+    });
+
+    renderSidebar();
+    buildVideoUI();
+    buildAudioUI();
+    refreshAllDropdowns();
+    syncGraphicsOverlays();
+    applyAspectRatioAndFit();
+    updateLiveVisualState();
+    updateLiveAudioState();
+    enumerateAudioOutputs(false);
+    requestAnimationFrame(updateTimelinesLoop);
+  </script>
+</body>
+</html>
+
